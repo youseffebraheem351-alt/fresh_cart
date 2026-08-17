@@ -1,0 +1,6 @@
+img.img1 {
+  width: 100%;
+  border-radius: var(--radius-md);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}

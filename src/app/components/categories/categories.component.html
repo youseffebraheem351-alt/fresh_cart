@@ -1,0 +1,32 @@
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+  <div class="mb-8">
+    <span class="section-eyebrow">Explore</span>
+    <h1 class="section-title text-3xl mt-1">Shop by category</h1>
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
+    @for (item of availableCategories; track item._id) {
+      <div (click)="allCategId(item._id, item.name, item.slug)" class="category-card" role="link" tabindex="0">
+        <img [src]="item.image" [alt]="item.name" />
+        <div class="category-card__overlay"></div>
+        <div class="category-card__label">
+          <h2>{{item.name}}</h2>
+          <i class="fa-solid fa-arrow-right category-card__arrow"></i>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (categId) {
+    <div class="surface-card mt-8 p-6 flex flex-col sm:flex-row items-center justify-center gap-4">
+      <span class="px-4 py-2 rounded-full text-sm font-semibold" style="background: var(--color-primary-soft); color: var(--color-primary);">
+        {{categId.name}}
+      </span>
+      <span class="px-4 py-2 rounded-full text-sm font-semibold" style="background: var(--color-surface-alt); color: var(--color-text-muted);">
+        {{categId.slug}}
+      </span>
+    </div>
+  }
+
+</section>

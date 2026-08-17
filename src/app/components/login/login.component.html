@@ -1,0 +1,51 @@
+<section class="auth-form surface-card w-full mx-auto p-5 sm:p-6">
+  @if (resmessage) {
+    <p class="auth-message text-sm rounded-lg px-4 py-2 mb-4" style="background-color: color-mix(in srgb, var(--color-error) 12%, transparent); color: var(--color-error);">
+      {{resmessage}}
+    </p>
+  }
+
+  <form [formGroup]="loginUser" (ngSubmit)="login()" class="space-y-5">
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium" for="email" style="color: var(--color-text);">Email</label>
+      <input type="email"
+        [ngClass]="{
+          'border-green-500': !loginUser.get('email')?.errors && (loginUser.get('email')?.touched || loginUser.get('email')?.dirty),
+          'border-red-500': loginUser.get('email')?.errors && (loginUser.get('email')?.touched || loginUser.get('email')?.dirty)
+        }"
+        formControlName="email" id="email" placeholder="you@example.com"
+        class="form-control auth-input px-3.5 py-2 text-sm w-full">
+
+      @if (loginUser.get("email")?.errors && loginUser.get("email")?.touched) {
+        @if (loginUser.get("email")?.getError("required")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Email is required</p>}
+        @else if (loginUser.get("email")?.getError("email")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Email format is not correct</p>}
+      }
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium" for="password" style="color: var(--color-text);">Password</label>
+      <input type="password"
+        [ngClass]="{
+          'border-green-500': !loginUser.get('password')?.errors && (loginUser.get('password')?.touched || loginUser.get('password')?.dirty),
+          'border-red-500': loginUser.get('password')?.errors && (loginUser.get('password')?.touched || loginUser.get('password')?.dirty)
+        }"
+        formControlName="password" id="password" placeholder="••••••"
+        class="form-control auth-input px-3.5 py-2 text-sm w-full">
+
+      @if (loginUser.get("password")?.errors && loginUser.get("password")?.touched) {
+        @if (loginUser.get("password")?.getError("required")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Password is required</p>}
+        @else if (loginUser.get("password")?.getError("pattern")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Password must be at least 6 characters</p>}
+      }
+    </div>
+
+    <button [disabled]="loginUser.invalid" type="submit" class="btn-main auth-submit w-28 ml-auto !py-2">
+      Login
+      @if (loading) {<i class="fa-solid fa-spinner fa-spin ml-2"></i>}
+    </button>
+
+    <p class="text-center text-sm" style="color: var(--color-text-muted);">
+      New here? <a routerLink="/Register" class="font-semibold" style="color: var(--color-primary);">Create an account</a>
+    </p>
+  </form>
+</section>

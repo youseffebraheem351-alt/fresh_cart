@@ -1,0 +1,183 @@
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+  <div class="text-center mb-6">
+    <span class="section-eyebrow">Last step</span>
+    <h1 class="section-title text-3xl mt-1">Checkout &amp; secure payment</h1>
+  </div>
+
+  <div class="step-indicator mb-8">
+    <div class="step-indicator__dot">1</div>
+    <span class="step-indicator__label">Cart</span>
+    <div class="step-indicator__line"></div>
+    <div class="step-indicator__dot">2</div>
+    <span class="step-indicator__label">Shipping</span>
+    <div class="step-indicator__line"></div>
+    <div class="step-indicator__dot is-pending">3</div>
+    <span class="step-indicator__label" style="color: var(--color-text-muted);">Payment</span>
+  </div>
+
+  <div class="checkout-layout">
+    <div class="surface-card p-6 sm:p-8 checkout-form-card">
+
+      @if (cartLoading) {
+        <div class="flex items-center justify-center gap-2 py-3 text-sm" style="color: var(--color-text-muted);">
+          <i class="fa-solid fa-spinner fa-spin"></i> Loading your cart...
+        </div>
+      }
+
+      @if (!cartLoading && cartLoadError) {
+        <p class="text-sm rounded-lg px-4 py-3 mb-4" style="background-color: color-mix(in srgb, var(--color-error) 12%, transparent); color: var(--color-error);">
+          We couldn't load your cart. Please go back and try again.
+        </p>
+      }
+
+      <form [formGroup]="shipingaddress" (ngSubmit)="payorder()" class="space-y-5">
+
+      <!-- Details -->
+      <div>
+        <label for="details" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">Delivery details</label>
+        <textarea formControlName="details" id="details" rows="3"
+          placeholder="Building, street, landmark..."
+          class="form-control w-full p-3 text-sm"></textarea>
+      </div>
+
+      <!-- Phone -->
+      <div>
+        <label for="phone" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">Phone</label>
+        <input type="tel" formControlName="phone" id="phone" placeholder="01xxxxxxxxx"
+          class="form-control w-full p-3 text-sm">
+
+        @if (shipingaddress.get("phone")?.errors && shipingaddress.get("phone")?.touched) {
+          @if (shipingaddress.get("phone")?.getError("required")) {
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">Phone is required</p>
+          }
+          @else if (shipingaddress.get("phone")?.getError("pattern")) {
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">Phone must be an Egyptian number</p>
+          }
+        }
+      </div>
+
+      <!-- City -->
+      <div>
+        <label for="city" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">City</label>
+        <input type="text" formControlName="city" id="city" placeholder="Cairo"
+          class="form-control w-full p-3 text-sm">
+
+        @if (shipingaddress.get("city")?.errors && shipingaddress.get("city")?.touched) {
+          @if (shipingaddress.get("city")?.getError("required")) {
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">City is required</p>
+          }
+          @else if (shipingaddress.get("city")?.getError("pattern")) {
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">City must be a valid name</p>
+          }
+        }
+      </div>
+
+      <!-- Product Name Validation -->
+      <div>
+        <label for="productName" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">Product name</label>
+
+        @if (!cartLoading && selectedProductNames.length) {
+          <div class="surface-card px-4 py-3 mb-3">
+            <p class="text-xs font-semibold mb-2" style="color: var(--color-text);">Products in this order</p>
+            <div class="flex flex-wrap gap-2">
+              @for (name of selectedProductNames; track name) {
+                <span class="text-xs rounded-full px-3 py-1" style="background: var(--color-primary-soft); color: var(--color-primary);">{{name}}</span>
+              }
+            </div>
+          </div>
+        }
+
+        <p class="text-xs mb-2" style="color: var(--color-text-muted);">
+          Product name is auto-filled from your cart, but you can still keep it consistent with the item you are ordering.
+        </p>
+
+        @if (!cartLoading && selectedProductNames.length === 1) {
+          <p class="text-xs mb-1.5" style="color: var(--color-text-muted);">
+            Selected product: <span class="font-semibold" style="color: var(--color-text);">{{selectedProductNames[0]}}</span>
+          </p>
+        } @else if (!cartLoading && selectedProductNames.length > 1) {
+          <p class="text-xs mb-1.5" style="color: var(--color-text-muted);">
+            Type the name of any product in your cart to confirm your order:
+          </p>
+          <ul class="text-xs mb-1.5 list-disc list-inside" style="color: var(--color-text-muted);">
+            @for (name of selectedProductNames; track name) {
+              <li>{{name}}</li>
+            }
+          </ul>
+        }
+
+        <input type="text" formControlName="productName" id="productName"
+          [placeholder]="selectedProductNames[0] || 'Enter product name'"
+          class="form-control w-full p-3 text-sm">
+
+        @if (shipingaddress.get("productName")?.errors && shipingaddress.get("productName")?.touched) {
+          @if (shipingaddress.get("productName")?.getError("required")) {
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">Product name is required</p>
+          }
+          @else if (shipingaddress.get("productName")?.getError("nameMismatch")) {
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">Product name must match selected product</p>
+          }
+        }
+      </div>
+
+      <div class="flex items-center justify-center pt-1">
+        <span class="security-badge"><i class="fa-solid fa-lock"></i> Payments are encrypted and securely processed</span>
+      </div>
+
+      <!-- Button -->
+      <button
+        class="btn-main w-full !py-3"
+        type="submit"
+        [disabled]="shipingaddress.invalid || cartLoading">
+        <i class="fa-solid fa-credit-card"></i> Continue to payment
+      </button>
+
+    </form>
+    </div>
+
+    <aside class="surface-card p-5 checkout-summary-card">
+      <div class="checkout-summary__header">
+        <span class="section-eyebrow">Order summary</span>
+        <h2 class="section-title text-xl mt-1">Your basket</h2>
+      </div>
+
+      @if (cartData?.products?.length) {
+        <div class="checkout-items">
+          @for (item of cartData!.products; track item.product._id) {
+            <div class="checkout-item">
+              <img [src]="item.product.imageCover" [alt]="item.product.title" class="checkout-item__image">
+              <div class="checkout-item__content">
+                <p class="checkout-item__title">{{ item.product.title }}</p>
+                <div class="checkout-item__meta">
+                  <span>Qty: {{ item.count }}</span>
+                  <span>{{ item.price }} EGP</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="checkout-summary__box">
+        <div class="checkout-summary__row">
+          <span>Items</span>
+          <strong>{{ cartData?.products?.length ?? 0 }}</strong>
+        </div>
+        <div class="checkout-summary__row">
+          <span>Shipping</span>
+          <strong>Free</strong>
+        </div>
+        <div class="checkout-summary__row checkout-summary__total">
+          <span>Total</span>
+          <strong>{{ cartData?.totalCartPrice ?? 0 }} EGP</strong>
+        </div>
+      </div>
+
+      <div class="checkout-badges">
+        <span><i class="fa-solid fa-truck-fast"></i> Fast delivery</span>
+        <span><i class="fa-solid fa-shield-heart"></i> Secure checkout</span>
+      </div>
+    </aside>
+  </div>
+</section>

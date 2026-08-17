@@ -1,0 +1,7 @@
+<div [class.auth-shell]="isAuthRoute()">
+  <router-outlet></router-outlet>
+  <app-footer></app-footer>
+</div>
+<ngx-spinner bdColor = "rgba(255, 255, 255, 0.72)" size = "medium" color = "#000000" type = "ball-clip-rotate-pulse" [fullScreen] = "true">
+  <p style="color: white"> Loading... </p>
+</ngx-spinner>

@@ -1,0 +1,96 @@
+<section class="auth-form surface-card w-full mx-auto p-5 sm:p-6">
+  @if (resmessage) {
+    <p class="auth-message text-sm rounded-lg px-4 py-2 mb-4" style="background-color: color-mix(in srgb, var(--color-error) 12%, transparent); color: var(--color-error);">
+      {{resmessage}}
+    </p>
+  }
+
+  <form [formGroup]="registerform" (ngSubmit)="registeruser()" class="space-y-4">
+    <div>
+      <label class="mb-1.5 block text-sm font-medium" for="name" style="color: var(--color-text);">Name</label>
+      <input type="text"
+        [ngClass]="{
+          'border-green-500': !registerform.get('name')?.errors && (registerform.get('name')?.touched || registerform.get('name')?.dirty),
+          'border-red-500': registerform.get('name')?.errors && (registerform.get('name')?.touched || registerform.get('name')?.dirty)
+        }"
+        formControlName="name" id="name" placeholder="Your name"
+        class="form-control auth-input px-3.5 py-2 text-sm w-full">
+
+      @if (registerform.get("name")?.errors && registerform.get("name")?.touched) {
+        @if (registerform.get("name")?.getError("required")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Name is required</p>}
+        @else if (registerform.get("name")?.getError("minlength")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Name length must be at least 3</p>}
+        @else if (registerform.get("name")?.getError("maxlength")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Name length must be maximum 10</p>}
+      }
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium" for="email" style="color: var(--color-text);">Email</label>
+      <input type="email"
+        [ngClass]="{
+          'border-green-500': !registerform.get('email')?.errors && (registerform.get('email')?.touched || registerform.get('email')?.dirty),
+          'border-red-500': registerform.get('email')?.errors && (registerform.get('email')?.touched || registerform.get('email')?.dirty)
+        }"
+        formControlName="email" id="email" placeholder="you@example.com"
+        class="form-control auth-input px-3.5 py-2 text-sm w-full">
+
+      @if (registerform.get("email")?.errors && registerform.get("email")?.touched) {
+        @if (registerform.get("email")?.getError("required")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Email is required</p>}
+        @else if (registerform.get("email")?.getError("email")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Email format is not correct</p>}
+      }
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium" for="password" style="color: var(--color-text);">Password</label>
+      <input type="password"
+        [ngClass]="{
+          'border-green-500': !registerform.get('password')?.errors && (registerform.get('password')?.touched || registerform.get('password')?.dirty),
+          'border-red-500': registerform.get('password')?.errors && (registerform.get('password')?.touched || registerform.get('password')?.dirty)
+        }"
+        formControlName="password" id="password" placeholder="••••••"
+        class="form-control auth-input px-3.5 py-2 text-sm w-full">
+
+      @if (registerform.get("password")?.errors && registerform.get("password")?.touched) {
+        @if (registerform.get("password")?.getError("required")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Password is required</p>}
+        @else if (registerform.get("password")?.getError("pattern")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Password must be at least 6</p>}
+      }
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium" for="rePassword" style="color: var(--color-text);">Confirm password</label>
+      <input type="password"
+        [ngClass]="{
+          'border-green-500': !registerform.get('rePassword')?.errors && (registerform.get('rePassword')?.touched || registerform.get('rePassword')?.dirty),
+          'border-red-500': registerform.get('rePassword')?.errors && (registerform.get('rePassword')?.touched || registerform.get('rePassword')?.dirty)
+        }"
+        formControlName="rePassword" id="rePassword" placeholder="••••••"
+        class="form-control auth-input px-3.5 py-2 text-sm w-full">
+
+      @if (registerform.getError("missmatch") && registerform.get("rePassword")?.touched) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Confirm password is not correct</p>}
+    </div>
+
+    <div>
+      <label class="mb-1.5 block text-sm font-medium" for="phone" style="color: var(--color-text);">Phone</label>
+      <input type="tel"
+        [ngClass]="{
+          'border-green-500': !registerform.get('phone')?.errors && (registerform.get('phone')?.touched || registerform.get('phone')?.dirty),
+          'border-red-500': registerform.get('phone')?.errors && (registerform.get('phone')?.touched || registerform.get('phone')?.dirty)
+        }"
+        formControlName="phone" id="phone" placeholder="01xxxxxxxxx"
+        class="form-control auth-input px-3.5 py-2 text-sm w-full">
+
+      @if (registerform.get("phone")?.errors && registerform.get("phone")?.touched) {
+        @if (registerform.get("phone")?.getError("required")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Phone is required</p>}
+        @else if (registerform.get("phone")?.getError("pattern")) {<p class="text-xs mt-1.5" style="color: var(--color-error);">Phone must be an Egyptian number</p>}
+      }
+    </div>
+
+    <button [disabled]="registerform.invalid" type="submit" class="btn-main auth-submit w-32 ml-auto !py-2 !mt-4">
+      Register
+      @if (loading) {<i class="fa-solid fa-spinner fa-spin ml-2"></i>}
+    </button>
+
+    <p class="text-center text-sm" style="color: var(--color-text-muted);">
+      Already have an account? <a routerLink="/login" class="font-semibold" style="color: var(--color-primary);">Sign in</a>
+    </p>
+  </form>
+</section>

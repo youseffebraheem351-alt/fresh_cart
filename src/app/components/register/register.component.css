@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.auth-form {
+  box-sizing: border-box;
+  min-height: 0;
+  width: calc(100vw - 2.4rem);
+  max-width: none;
+  margin-top: 0.45rem;
+}
+
+.auth-input {
+  height: 41px;
+}
+
+.auth-submit {
+  display: flex;
+  margin-left: auto;
+  min-height: 39px;
+}
+
+.auth-message {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .auth-form {
+    min-height: 0;
+    width: calc(100vw - 1.2rem);
+    margin-top: 0;
+  }
+}

@@ -1,0 +1,124 @@
+<nav class="main-nav sticky top-0 z-40 border-b" style="background-color: var(--color-surface); border-color: var(--color-border);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-[68px]">
+
+      <!-- Logo -->
+      <a routerLink="/home" class="flex items-center shrink-0">
+        <img src="assets/images/freshcart-logo.svg" alt="FreshCart Logo" class="h-8 w-auto" />
+      </a>
+
+      <!-- Desktop Links (centered) -->
+      <div class="hidden md:flex items-center justify-center flex-1 gap-1">
+        <a routerLink="/home" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Home</a>
+        <a routerLink="/product" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Products</a>
+        <a routerLink="/categories" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Categories</a>
+        <a routerLink="/brand" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Brands</a>
+      </div>
+
+      <!-- Right Side -->
+      <div class="hidden md:flex items-center gap-2">
+
+        <!-- Theme toggle -->
+        <button (click)="themeService.toggle()" class="btn-icon" aria-label="Toggle dark mode" type="button">
+          @if (themeService.mode() === 'dark') {
+            <i class="fa-solid fa-sun"></i>
+          } @else {
+            <i class="fa-solid fa-moon"></i>
+          }
+        </button>
+
+        <!-- Social Icons -->
+        <div class="flex items-center gap-3 px-3 border-x mx-1" style="border-color: var(--color-border);">
+          <i class="fa-brands fa-instagram cursor-pointer text-sm" style="color: var(--color-text-muted);"></i>
+          <i class="fa-brands fa-facebook cursor-pointer text-sm" style="color: var(--color-text-muted);"></i>
+          <i class="fa-brands fa-tiktok cursor-pointer text-sm" style="color: var(--color-text-muted);"></i>
+          <i class="fa-brands fa-linkedin cursor-pointer text-sm" style="color: var(--color-text-muted);"></i>
+        </div>
+
+        <!-- Cart -->
+        <a routerLink="/cart" class="btn-icon relative" aria-label="Cart">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="absolute -top-1 -right-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center"
+                style="background-color: var(--color-primary); color: var(--on-primary);">
+            {{cartcount}}
+          </span>
+        </a>
+
+        <div class="relative">
+          <button type="button" (click)="toggleWishlist()" class="btn-icon relative" aria-label="Wishlist">
+            <i [class]="wishlistItems.length ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+            @if (wishlistItems.length) { <span class="absolute -top-1 -right-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center" style="background-color: var(--color-error); color: #fff;">{{wishlistItems.length}}</span> }
+          </button>
+          @if (wishlistOpen) {
+            <div class="wishlist-popover surface-card absolute right-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] p-3">
+              <div class="flex items-center justify-between mb-2"><strong>Favorites</strong><button type="button" class="btn-icon" (click)="wishlistOpen = false" aria-label="Close favorites"><i class="fa-solid fa-xmark"></i></button></div>
+              @if (!wishlistItems.length) { <p class="text-sm py-5 text-center" style="color: var(--color-text-muted);">No favorites yet.</p> }
+              @for (item of wishlistItems; track item._id) {
+                <div class="flex items-center gap-2 py-2 border-t" style="border-color: var(--color-border);">
+                  <img [src]="item.imageCover" [alt]="item.title" class="w-11 h-11 rounded object-cover">
+                  <span class="text-xs flex-1 line-clamp-2">{{item.title}}</span>
+                  <button type="button" class="btn-icon" (click)="addWishlistItemToCart(item._id)" aria-label="Add favorite to cart"><i class="fa-solid fa-cart-plus"></i></button>
+                  <button type="button" class="btn-icon" (click)="removeWishlistItem(item._id)" aria-label="Remove favorite"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Logout -->
+        <a (click)="logout()" class="btn-secondary !py-1.5 !px-4 !text-xs cursor-pointer">Log out</a>
+      </div>
+
+      <!-- Mobile Controls -->
+      <div class="md:hidden flex items-center gap-1">
+        <button (click)="themeService.toggle()" class="btn-icon" aria-label="Toggle dark mode" type="button">
+          @if (themeService.mode() === 'dark') {
+            <i class="fa-solid fa-sun"></i>
+          } @else {
+            <i class="fa-solid fa-moon"></i>
+          }
+        </button>
+        <button
+          (click)="toggleMenu()"
+          class="btn-icon"
+          aria-label="Toggle menu">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <button type="button" (click)="toggleWishlist()" class="btn-icon relative" aria-label="Favorites">
+          <i [class]="wishlistItems.length ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+          @if (wishlistItems.length) { <span class="absolute -top-1 -right-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center" style="background-color: var(--color-error); color: #fff;">{{wishlistItems.length}}</span> }
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    @if (isMenuOpen) {
+      <div class="main-mobile-menu md:hidden flex flex-col gap-1 pb-4 border-t pt-3" style="border-color: var(--color-border);">
+        <a routerLink="/home" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Home</a>
+        <a routerLink="/product" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Products</a>
+        <a routerLink="/categories" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Categories</a>
+        <a routerLink="/brand" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Brands</a>
+        <button type="button" (click)="toggleWishlist()" class="px-4 py-2.5 text-left text-sm font-medium rounded-lg" style="color: var(--color-text-muted);"><i [class]="wishlistItems.length ? 'fa-solid fa-heart mr-2' : 'fa-regular fa-heart mr-2'"></i>Favorites ({{wishlistItems.length}})</button>
+        @if (wishlistOpen) {
+          <div class="surface-card p-3 mx-2 mb-2">
+            @if (!wishlistItems.length) { <p class="text-sm py-3 text-center" style="color: var(--color-text-muted);">No favorites yet.</p> }
+            @for (item of wishlistItems; track item._id) {
+              <div class="flex items-center gap-2 py-2 border-t" style="border-color: var(--color-border);">
+                <img [src]="item.imageCover" [alt]="item.title" class="w-10 h-10 rounded object-cover">
+                <span class="text-xs flex-1 line-clamp-2">{{item.title}}</span>
+                <button type="button" class="btn-icon" (click)="addWishlistItemToCart(item._id)" aria-label="Add favorite to cart"><i class="fa-solid fa-cart-plus"></i></button>
+                <button type="button" class="btn-icon" (click)="removeWishlistItem(item._id)" aria-label="Remove favorite"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            }
+          </div>
+        }
+        <a routerLink="/cart" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Cart ({{cartcount}})</a>
+        <a routerLink="/my-orders" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">My orders</a>
+        <a routerLink="/profile" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Profile</a>
+        <a (click)="logout()" class="px-4 py-2.5 text-sm font-medium rounded-lg cursor-pointer" style="color: var(--color-error);">Log out</a>
+      </div>
+    }
+  </div>
+</nav>

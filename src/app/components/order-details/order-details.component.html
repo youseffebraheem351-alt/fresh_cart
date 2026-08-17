@@ -1,0 +1,72 @@
+<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="mb-6 flex items-center justify-between gap-3">
+    <div>
+      <span class="section-eyebrow">Order details</span>
+      <h1 class="section-title text-3xl mt-1">Your order</h1>
+    </div>
+    <a routerLink="/my-orders" class="btn-secondary !py-2 !px-4">Back to orders</a>
+  </div>
+
+  @if (loading) {
+    <div class="surface-card p-6 text-sm" style="color: var(--color-text-muted);">
+      <i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading order details...
+    </div>
+  }
+
+  @if (!loading && !order) {
+    <div class="empty-state surface-card">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <h2 class="section-title text-xl">Order not found</h2>
+      <p class="text-sm" style="color: var(--color-text-muted);">This order could not be found for your account.</p>
+    </div>
+  }
+
+  @if (!loading && order) {
+    <div class="space-y-5">
+      <div class="surface-card p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+          <div>
+            <p class="text-xs uppercase tracking-wide" style="color: var(--color-text-muted);">Order ID</p>
+            <h2 class="font-semibold text-lg" style="color: var(--color-text);">#{{ order._id?.slice(-8) }}</h2>
+          </div>
+          <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" [ngStyle]="{
+            'background': order.isPaid ? 'color-mix(in srgb, var(--color-primary) 15%, transparent)' : 'color-mix(in srgb, var(--color-warning) 18%, transparent)',
+            'color': order.isPaid ? 'var(--color-primary)' : 'var(--color-warning)'
+          }">
+            {{ order.isPaid ? 'Paid' : 'Pending' }}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm" style="color: var(--color-text-muted);">
+          <div>
+            <p class="text-xs uppercase tracking-wide mb-1">Date</p>
+            <strong style="color: var(--color-text);">{{ order.createdAt | date:'mediumDate' }}</strong>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wide mb-1">Payment</p>
+            <strong style="color: var(--color-text);">{{ order.paymentMethodType || 'Cash' }}</strong>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wide mb-1">Total</p>
+            <strong style="color: var(--color-primary);">{{ order.totalOrderPrice ?? 0 }} EGP</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card p-4 sm:p-5">
+        <h3 class="section-title text-xl mb-4">Products</h3>
+        <div class="space-y-3">
+          @for (item of order.products; track item._id) {
+            <div class="flex items-center justify-between gap-3 border-t pt-3" style="border-color: var(--color-border);">
+              <div class="min-w-0">
+                <p class="font-medium text-sm" style="color: var(--color-text);">{{ item.product?.title || 'Product' }}</p>
+                <small style="color: var(--color-text-muted);">Qty: {{ item.count }}</small>
+              </div>
+              <strong style="color: var(--color-text);">{{ item.price }} EGP</strong>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</section>

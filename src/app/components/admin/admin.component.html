@@ -1,0 +1,45 @@
+<section class="admin-shell">
+  <button type="button" class="admin-menu-toggle btn-icon" (click)="sidebarOpen = !sidebarOpen" aria-label="Open admin menu"><i class="fa-solid fa-bars"></i></button>
+  <aside class="admin-sidebar" [class.is-open]="sidebarOpen">
+    <div class="admin-sidebar__heading"><span class="admin-mark"><i class="fa-solid fa-chart-line"></i></span><span>Admin</span></div>
+    <p class="admin-sidebar__caption">Live API workspace</p>
+    <nav class="admin-sidebar__nav" aria-label="Admin sections">
+      <button type="button" [class.is-active]="activeSection === 'overview'" (click)="selectSection('overview')"><i class="fa-solid fa-grid-2"></i> Overview</button>
+      <button type="button" [class.is-active]="activeSection === 'products'" (click)="selectSection('products')"><i class="fa-solid fa-box"></i> Products</button>
+      <button type="button" [class.is-active]="activeSection === 'categories'" (click)="selectSection('categories')"><i class="fa-solid fa-layer-group"></i> Categories</button>
+      <button type="button" [class.is-active]="activeSection === 'brands'" (click)="selectSection('brands')"><i class="fa-solid fa-tag"></i> Brands</button>
+      <button type="button" [class.is-active]="activeSection === 'users'" (click)="selectSection('users')"><i class="fa-solid fa-users"></i> Users</button>
+      <button type="button" [class.is-active]="activeSection === 'orders'" (click)="selectSection('orders')"><i class="fa-solid fa-receipt"></i> Orders</button>
+    </nav>
+    <button type="button" class="admin-refresh btn-secondary" (click)="loadDashboard()"><i class="fa-solid fa-rotate"></i> Refresh data</button>
+  </aside>
+
+  <div class="admin-content">
+    <header class="admin-content__header">
+      <div><span class="section-eyebrow">Authenticated workspace</span><h1 class="section-title text-3xl mt-1">Dashboard</h1></div>
+      <span class="admin-live"><i class="fa-solid fa-circle"></i> Live API data</span>
+    </header>
+
+    @if (loading) { <div class="empty-state surface-card">Loading live dashboard data...</div> }
+    @if (error) { <p class="admin-alert">Some API resources could not be loaded. Refresh and try again.</p> }
+
+    @if (!loading && activeSection === 'overview') {
+      <div class="admin-stat-grid">
+        <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-users"></i></span><div><p>Registered users</p><strong>{{totalUsers}}</strong></div></div>
+        <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-receipt"></i></span><div><p>Orders returned</p><strong>{{totalOrders}}</strong></div></div>
+        <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-box"></i></span><div><p>Products</p><strong>{{products.length}}</strong></div></div>
+        <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-tags"></i></span><div><p>Categories / brands</p><strong>{{categories.length}} / {{brands.length}}</strong></div></div>
+      </div>
+      <div class="admin-grid-two">
+        <div class="surface-card admin-panel"><div class="admin-panel__heading"><h2>Recent users</h2><button type="button" (click)="selectSection('users')">View all</button></div><div class="admin-list">@for (user of users.slice(0, 6); track user._id) { <div class="admin-list__row"><span class="admin-avatar">{{user.name?.charAt(0)?.toUpperCase()}}</span><span class="admin-list__main"><strong>{{user.name}}</strong><small>{{user.email}}</small></span><small>{{user.createdAt | date:'mediumDate'}}</small></div> }</div></div>
+        <div class="surface-card admin-panel"><div class="admin-panel__heading"><h2>Recent orders</h2><button type="button" (click)="selectSection('orders')">View all</button></div><div class="admin-list">@for (order of orders.slice(0, 6); track order._id) { <div class="admin-list__row"><span class="admin-avatar"><i class="fa-solid fa-receipt"></i></span><span class="admin-list__main"><strong>Order #{{order._id?.slice(-6)}}</strong><small>{{order.paymentMethodType || 'Payment pending'}}</small></span><strong>{{order.totalOrderPrice}} EGP</strong></div> }</div></div>
+      </div>
+    }
+
+    @if (!loading && activeSection === 'products') { <div class="surface-card admin-panel"><div class="admin-panel__heading"><h2>Products</h2><span>{{products.length}} returned</span></div><div class="admin-list">@for (product of products; track product._id) { <div class="admin-list__row"><img [src]="product.imageCover" [alt]="product.title" class="admin-product-image"><span class="admin-list__main"><strong>{{product.title}}</strong><small>{{product.category?.name}} · {{product.brand?.name}}</small></span><strong>{{product.price}} EGP</strong></div> }</div></div> }
+    @if (!loading && activeSection === 'categories') { <div class="admin-card-grid">@for (category of categories; track category._id) { <div class="surface-card admin-resource"><img [src]="category.image" [alt]="category.name"><strong>{{category.name}}</strong></div> }</div> }
+    @if (!loading && activeSection === 'brands') { <div class="admin-card-grid">@for (brand of brands; track brand._id) { <div class="surface-card admin-resource"><img [src]="brand.image" [alt]="brand.name"><strong>{{brand.name}}</strong></div> }</div> }
+    @if (!loading && activeSection === 'users') { <div class="surface-card admin-panel"><div class="admin-panel__heading"><h2>Registered users</h2><span>{{totalUsers}} total</span></div><p class="admin-note">Names, emails, and registration dates come from the real Users API. Passwords are never returned or displayed.</p><div class="admin-list">@for (user of users; track user._id) { <div class="admin-list__row"><span class="admin-avatar">{{user.name?.charAt(0)?.toUpperCase()}}</span><span class="admin-list__main"><strong>{{user.name}}</strong><small>{{user.email}}</small></span><small>{{user.createdAt | date:'medium'}}</small></div> }</div></div> }
+    @if (!loading && activeSection === 'orders') { <div class="surface-card admin-panel"><div class="admin-panel__heading"><h2>Orders</h2><span>{{totalOrders}} total</span></div><div class="admin-list">@for (order of orders; track order._id) { <div class="admin-list__row"><span class="admin-avatar"><i class="fa-solid fa-receipt"></i></span><span class="admin-list__main"><strong>Order #{{order._id?.slice(-8)}}</strong><small>{{order.paymentMethodType}} · {{order.isPaid ? 'Paid' : 'Unpaid'}}</small></span><strong>{{order.totalOrderPrice}} EGP</strong></div> }</div></div> }
+  </div>
+</section>
