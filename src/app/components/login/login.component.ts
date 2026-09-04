@@ -46,7 +46,7 @@ login(){
   
           
          this.intervalid = setInterval(()=>{
-            this._Router.navigate(['/home'])
+          this._Router.navigate(['/home'])
 
           }, 2000)
   

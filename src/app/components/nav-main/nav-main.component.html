@@ -13,6 +13,7 @@
         <a routerLink="/product" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Products</a>
         <a routerLink="/categories" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Categories</a>
         <a routerLink="/brand" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Brands</a>
+        @if (auth.isAdmin) { <a routerLink="/admin" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-primary);">Admin</a> }
       </div>
 
       <!-- Right Side -->
@@ -100,6 +101,7 @@
         <a routerLink="/product" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Products</a>
         <a routerLink="/categories" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Categories</a>
         <a routerLink="/brand" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Brands</a>
+        @if (auth.isAdmin) { <a routerLink="/admin" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-primary);">Admin</a> }
         <button type="button" (click)="toggleWishlist()" class="px-4 py-2.5 text-left text-sm font-medium rounded-lg" style="color: var(--color-text-muted);"><i [class]="wishlistItems.length ? 'fa-solid fa-heart mr-2' : 'fa-regular fa-heart mr-2'"></i>Favorites ({{wishlistItems.length}})</button>
         @if (wishlistOpen) {
           <div class="surface-card p-3 mx-2 mb-2">

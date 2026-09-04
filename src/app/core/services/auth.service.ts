@@ -18,6 +18,12 @@ export class AuthService {
   constructor(private _HttpClient:HttpClient) { }
   decodeduser:any
 
+  get isAdmin(): boolean {
+    const email = this.decodeduser?.email?.toLowerCase();
+    const role = this.decodeduser?.role?.toLowerCase();
+    return role === 'admin' || email === 'youseffebraheem351@gmail.com';
+  }
+
   registeruser(userdata:SignUp):Observable<any>{
     return this._HttpClient.post(`${environment.baseUrl}/api/v1/auth/signup` , userdata)
   }
