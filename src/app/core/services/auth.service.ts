@@ -18,8 +18,38 @@ export class AuthService {
   constructor(private _HttpClient:HttpClient) { }
   decodeduser:any
 
+  /**
+   * The stored token, only while it is still valid.
+   * A session left over from an old visit is dropped here, before any request goes out,
+   * so a returning visitor is a guest instead of hitting "Expired Token".
+   */
+  private readValidToken(): string | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+
+    let token: string | null = null;
+    try {
+      token = localStorage.getItem('token');
+    } catch {
+      return null;
+    }
+    if (!token) return null;
+
+    try {
+      const exp = jwtDecode<any>(token)?.exp;
+      if (typeof exp === 'number' && exp * 1000 <= Date.now()) {
+        this.clearSession();
+        return null;
+      }
+    } catch {
+      // Not a readable token: treat it as stale.
+      this.clearSession();
+      return null;
+    }
+    return token;
+  }
+
   get isLoggedIn(): boolean {
-    return isPlatformBrowser(this.platformId) && !!localStorage.getItem('token');
+    return this.readValidToken() !== null;
   }
 
   get isAdmin(): boolean {
@@ -37,14 +67,19 @@ export class AuthService {
   }
 
   saveduser():void{
-    if (isPlatformBrowser(this.platformId)) {
-      const token = localStorage.getItem('token');
-      const savedUser = localStorage.getItem('auth-user');
-      this.decodeduser = token ? {
-        ...jwtDecode<any>(token),
-        ...(savedUser ? JSON.parse(savedUser) : {})
-      } : null;
+    const token = this.readValidToken();
+    if (!token) {
+      this.decodeduser = null;
+      return;
     }
+    let savedUser: any = null;
+    try {
+      const raw = localStorage.getItem('auth-user');
+      savedUser = raw ? JSON.parse(raw) : null;
+    } catch {
+      savedUser = null;
+    }
+    this.decodeduser = { ...jwtDecode<any>(token), ...(savedUser || {}) };
   }
 
   saveSession(token: string, user: any): void {
@@ -59,11 +94,21 @@ export class AuthService {
     this.decodeduser = { ...jwtDecode<any>(token), ...user };
   }
 
-  logout(): void {
+  /** Drops the stored session quietly. The visitor continues as a guest. */
+  clearSession(): void {
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('auth-user');
+      try {
+        localStorage.removeItem('token');
+        localStorage.removeItem('auth-user');
+        sessionStorage.removeItem('token');
+      } catch {
+        /* storage unavailable */
+      }
     }
     this.decodeduser = null;
+  }
+
+  logout(): void {
+    this.clearSession();
   }
 }
