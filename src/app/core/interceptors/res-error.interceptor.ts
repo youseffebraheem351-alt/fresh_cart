@@ -9,8 +9,13 @@ export const resErrorInterceptor: HttpInterceptorFn = (req, next) => {
   let _ToastrService =inject(ToastrService)
   return next(req).pipe(
     catchError((error)=>{
-      console.log('form interceptor' , error.error.message);
-      _ToastrService.error(error.error.message , 'FreshCart')
+      const message = error?.error?.message;
+      // A guest with no stored token is not "expired": keep their load free of that toast.
+      const noStoredToken = typeof window === 'undefined' || !localStorage.getItem('token');
+      const isExpiredToken = typeof message === 'string' && /expired token/i.test(message);
+      if (!(isExpiredToken && noStoredToken)) {
+        _ToastrService.error(message, 'FreshCart')
+      }
       return throwError( ()=> error)
       
     })
