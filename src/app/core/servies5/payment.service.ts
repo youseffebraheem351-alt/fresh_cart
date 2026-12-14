@@ -10,7 +10,7 @@ import { url } from 'inspector';
 export class PaymentService {
 
   constructor(private _HttpClient:HttpClient) { }
-  cilenttoken:any={token:localStorage.getItem('token')}
+  cilenttoken:any={token: typeof window !== 'undefined' ? localStorage.getItem('token') : null}
 
   Checkoutsession(cardId:string|null ,shipingdata:object):Observable<any>{
     return this._HttpClient.post(`${environment.baseUrl}/api/v1/orders/checkout-session/${cardId}?url=${environment.url}`,

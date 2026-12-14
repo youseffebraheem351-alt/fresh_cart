@@ -10,8 +10,9 @@ import { environment } from '../environment/environment';
 export class CartService {
 
   cartcount:BehaviorSubject<number>=new BehaviorSubject(0)
-  headers={
-    token:localStorage.getItem("token")!
+  headers: any = {
+    // No localStorage on the server: prerendering must not touch it here.
+    token: typeof window !== 'undefined' ? localStorage.getItem("token") : null
   }
 
   
