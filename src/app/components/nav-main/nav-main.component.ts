@@ -32,22 +32,17 @@ export class NavMainComponent implements OnInit , OnDestroy{
 ngOnInit(): void {
   this.auth.saveduser();
   this.wishlist.items$.subscribe(items => this.wishlistItems = items);
-  this.wishlist.load().subscribe();
 
-  
+  // Guests may browse the shop, so account data is only fetched for a signed-in user.
+  if (this.auth.isLoggedIn) {
+    this.wishlist.load().subscribe();
 
-
-  this._CartService.getUserCarts().subscribe({
-    next:(res)=>{
-      this.cartcount=res.numOfCartItems
-    },
-    
-    
-  })
-
-
-
-
+    this._CartService.getUserCarts().subscribe({
+      next:(res)=>{
+        this.cartcount=res.numOfCartItems
+      },
+    });
+  }
 
   this.subID =  this._CartService.cartcount.subscribe({
     next:(value)=>{console.log(value);
@@ -61,6 +56,10 @@ ngOnInit(): void {
   }
 
   toggleWishlist(): void {
+    if (!this.auth.isLoggedIn) {
+      this._Router.navigateByUrl('/Register');
+      return;
+    }
     this.wishlistOpen = !this.wishlistOpen;
     if (this.wishlistOpen) {
       this.wishlist.load().subscribe();

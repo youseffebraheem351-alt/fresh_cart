@@ -6,8 +6,9 @@ import { Iproduct } from '../../core/interface/iproduct';
 import { ProductService } from '../../servies6/product.service';
 import { Subscription } from 'rxjs';
 import { CartService } from '../../core/servies4/cart.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { WishlistService } from '../../core/services/wishlist.service';
+import { AuthService } from '../../core/services/auth.service';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
@@ -18,7 +19,7 @@ import { ToastrService } from 'ngx-toastr';
   styleUrl: './product.component.css'
 })
 export class ProductComponent implements OnInit, OnDestroy {
-  constructor(private _ProductService:ProductService , private _CartService:CartService, private route: ActivatedRoute, public wishlist: WishlistService, private toastr: ToastrService){}
+  constructor(private _ProductService:ProductService , private _CartService:CartService, private route: ActivatedRoute, public wishlist: WishlistService, private toastr: ToastrService , public auth: AuthService , private _Router: Router){}
 productData:Iproduct[] = []
 productsub !:Subscription
 catsub!:Subscription
@@ -70,7 +71,9 @@ applySort(): void {
 
 ngOnInit(): void {
   this.route.queryParams.subscribe(() => this.getProduct());
-  this.wishlist.load().subscribe();
+  if (this.auth.isLoggedIn) {
+    this.wishlist.load().subscribe();
+  }
 }
 
 ngOnDestroy(): void {
@@ -78,6 +81,10 @@ ngOnDestroy(): void {
 }
 
 toggleWishlist(productId: string): void {
+  if (!this.auth.isLoggedIn) {
+    this._Router.navigateByUrl('/Register');
+    return;
+  }
   const request = this.wishlist.has(productId) ? this.wishlist.remove(productId) : this.wishlist.add(productId);
   request.subscribe({
     next: () => this.wishlist.load().subscribe(),
@@ -88,6 +95,10 @@ toggleWishlist(productId: string): void {
 
 
 getCart(productId:string) {
+  if (!this.auth.isLoggedIn) {
+    this._Router.navigateByUrl('/Register');
+    return;
+  }
 
   this._CartService.addCarts(productId).subscribe({
     next:(res)=>{console.log(res)

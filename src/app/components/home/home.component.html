@@ -86,7 +86,7 @@
 
         <div class="product-card__body">
           <span class="product-card__eyebrow">{{product.category.name}}</span>
-          <h3 class="product-card__title">{{product.title.split(' ').splice(0,4).join(' ')}}</h3>
+          <h3 class="product-card__title" [routerLink]="['/Prouductdetails', product._id]" style="cursor: pointer;">{{product.title.split(' ').splice(0,4).join(' ')}}</h3>
 
           <div class="product-card__footer">
             <span class="product-card__price">{{product.price}} EGP</span>

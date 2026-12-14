@@ -15,7 +15,9 @@ export const authGuard: CanActivateFn = (route, state) => {
       _auth.saveduser();
       return true;
     } else {
-      _Router.navigate(['/login']);
+      // A route can send a guest somewhere other than login (the product page sends them to sign up).
+      const redirectTo = (route.data?.['redirectTo'] as string) || '/login';
+      _Router.navigateByUrl(redirectTo);
       return false;
     }
   } else {

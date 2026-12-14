@@ -18,6 +18,10 @@ export class AuthService {
   constructor(private _HttpClient:HttpClient) { }
   decodeduser:any
 
+  get isLoggedIn(): boolean {
+    return isPlatformBrowser(this.platformId) && !!localStorage.getItem('token');
+  }
+
   get isAdmin(): boolean {
     const email = this.decodeduser?.email?.toLowerCase();
     const role = this.decodeduser?.role?.toLowerCase();

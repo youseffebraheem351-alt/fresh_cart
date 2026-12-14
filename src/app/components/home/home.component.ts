@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import { CategoriesService } from '../../core/servies3/categories.service';
 import { Icategories } from '../../core/interface/icategories';
 import { CarouselModule, OwlOptions } from 'ngx-owl-carousel-o';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SearchPipe } from '../../core/pipes/search.pipe';
 import {  FormsModule } from '@angular/forms';
 import { CurrencyPipe, JsonPipe, LowerCasePipe, TitleCasePipe, UpperCasePipe } from '@angular/common';
@@ -17,6 +17,7 @@ import { error } from 'console';
 import { ToastrService } from 'ngx-toastr';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { WishlistService } from '../../core/services/wishlist.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -28,7 +29,7 @@ import { WishlistService } from '../../core/services/wishlist.service';
 export class HomeComponent implements OnInit ,OnDestroy{
 [x: string]: any;
 
-  constructor(private _ProudctsService:ProudctsService , private _CategoriesService:CategoriesService , private _CartService:CartService,private _ToastrService:ToastrService , private _NgxSpinnerService:NgxSpinnerService, public wishlist: WishlistService){}
+  constructor(private _ProudctsService:ProudctsService , private _CategoriesService:CategoriesService , private _CartService:CartService,private _ToastrService:ToastrService , private _NgxSpinnerService:NgxSpinnerService, public wishlist: WishlistService , public auth: AuthService , private _Router: Router){}
   productData!:Iproduct[];
   productsub!:Subscription;
   catData!:Icategories[];
@@ -117,7 +118,9 @@ export class HomeComponent implements OnInit ,OnDestroy{
 
     
   this.getProduct()
-  this.wishlist.load().subscribe()
+  if (this.auth.isLoggedIn) {
+    this.wishlist.load().subscribe()
+  }
 
 
   }
@@ -127,6 +130,10 @@ ngOnDestroy(): void {
 }
 
 toggleWishlist(productId: string): void {
+  if (!this.auth.isLoggedIn) {
+    this._Router.navigateByUrl('/Register')
+    return
+  }
   const request = this.wishlist.has(productId) ? this.wishlist.remove(productId) : this.wishlist.add(productId);
   request.subscribe({
     next: () => this.wishlist.load().subscribe(),
@@ -137,6 +144,10 @@ toggleWishlist(productId: string): void {
 
 
 getCart(productId:string) {
+  if (!this.auth.isLoggedIn) {
+    this._Router.navigateByUrl('/Register')
+    return
+  }
 
   this._CartService.addCarts(productId).subscribe({
     next:(res)=>{console.log(res)

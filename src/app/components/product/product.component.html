@@ -48,7 +48,7 @@
             {{product.category.name.toUpperCase() || ''}}
           </span>
 
-          <h3 class="product-card__title">
+          <h3 class="product-card__title" [routerLink]="['/Prouductdetails', product._id]" style="cursor: pointer;">
             {{ (product.title || '').split(' ').slice(0,4).join(' ') }}
           </h3>
 

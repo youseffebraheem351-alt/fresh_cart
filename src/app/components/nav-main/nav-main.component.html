@@ -66,8 +66,13 @@
           }
         </div>
 
-        <!-- Logout -->
-        <a (click)="logout()" class="btn-secondary !py-1.5 !px-4 !text-xs cursor-pointer">Log out</a>
+        <!-- Account -->
+        @if (auth.isLoggedIn) {
+          <a (click)="logout()" class="btn-secondary !py-1.5 !px-4 !text-xs cursor-pointer">Log out</a>
+        } @else {
+          <a routerLink="/login" class="btn-secondary !py-1.5 !px-4 !text-xs cursor-pointer">Sign in</a>
+          <a routerLink="/Register" class="btn-main !py-1.5 !px-4 !text-xs cursor-pointer">Sign up</a>
+        }
       </div>
 
       <!-- Mobile Controls -->
@@ -119,7 +124,12 @@
         <a routerLink="/cart" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Cart ({{cartcount}})</a>
         <a routerLink="/my-orders" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">My orders</a>
         <a routerLink="/profile" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Profile</a>
-        <a (click)="logout()" class="px-4 py-2.5 text-sm font-medium rounded-lg cursor-pointer" style="color: var(--color-error);">Log out</a>
+        @if (auth.isLoggedIn) {
+          <a (click)="logout()" class="px-4 py-2.5 text-sm font-medium rounded-lg cursor-pointer" style="color: var(--color-error);">Log out</a>
+        } @else {
+          <a routerLink="/login" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Sign in</a>
+          <a routerLink="/Register" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-primary);">Sign up</a>
+        }
       </div>
     }
   </div>
