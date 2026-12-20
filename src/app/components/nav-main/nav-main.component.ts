@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CartService } from '../../core/servies4/cart.service';
 import { Subscription } from 'rxjs';
@@ -9,14 +9,18 @@ import { WishlistService } from '../../core/services/wishlist.service';
 import { Iproduct } from '../../core/interface/iproduct';
 
 
+import { TranslationService } from '../../core/i18n/translation.service';
+import { LangSwitchComponent } from '../../core/i18n/lang-switch.component';
 @Component({
   selector: 'app-nav-main',
   standalone: true,
-  imports: [RouterLink , RouterLinkActive ,CommonModule],
+  imports: [RouterLink , RouterLinkActive ,CommonModule, LangSwitchComponent],
   templateUrl: './nav-main.component.html',
   styleUrl: './nav-main.component.css'
 })
 export class NavMainComponent implements OnInit , OnDestroy{
+  readonly i18n = inject(TranslationService);
+
   constructor(private _Router:Router ,private _CartService:CartService , public themeService: ThemeService, public auth: AuthService, public wishlist: WishlistService)
   {}
   isMenuOpen = false;

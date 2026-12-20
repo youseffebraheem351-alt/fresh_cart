@@ -6,8 +6,9 @@
         <img src="assets/images/freshcart-logo.svg" alt="FreshCart" class="h-8 w-auto" />
       </a>
 
-      <div class="md:hidden">
-        <button (click)="toggleMenu()" class="btn-icon" aria-label="Toggle menu">
+      <div class="md:hidden flex items-center gap-1">
+        <app-lang-switch [compact]="true"></app-lang-switch>
+        <button (click)="toggleMenu()" class="btn-icon" [attr.aria-label]="i18n.t('nav.toggleMenu')">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
@@ -15,20 +16,21 @@
       </div>
 
       <div class="hidden md:flex items-center gap-4">
-        <div class="flex items-center gap-3 pr-4 border-r" style="border-color: var(--color-border);">
+        <div class="flex items-center gap-3 pe-4 border-e" style="border-color: var(--color-border);">
           <i class="cursor-pointer fa-brands fa-instagram text-sm" style="color: var(--color-text-muted);"></i>
           <i class="cursor-pointer fa-brands fa-facebook text-sm" style="color: var(--color-text-muted);"></i>
           <i class="cursor-pointer fa-brands fa-tiktok text-sm" style="color: var(--color-text-muted);"></i>
           <i class="cursor-pointer fa-brands fa-linkedin text-sm" style="color: var(--color-text-muted);"></i>
         </div>
-        <a routerLink="/login" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full" style="color: var(--color-text-muted);">Login</a>
-        <a routerLink="/Register" routerLinkActive="active-link" class="auth-register btn-main !py-2 !px-5 !text-sm">Register</a>
+        <app-lang-switch></app-lang-switch>
+        <a routerLink="/login" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full" style="color: var(--color-text-muted);">{{ i18n.t('nav.login') }}</a>
+        <a routerLink="/Register" routerLinkActive="active-link" class="auth-register btn-main !py-2 !px-5 !text-sm">{{ i18n.t('nav.register') }}</a>
       </div>
 
       @if (isMenuOpen) {
-        <div class="auth-mobile-menu flex flex-col items-stretch gap-1 absolute md:relative bg-inherit w-full left-0 top-full p-4 shadow-lg z-50" style="background-color: var(--color-surface); border-top: 1px solid var(--color-border);">
-          <a routerLink="/login" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Login</a>
-          <a routerLink="/Register" routerLinkActive="active-link" (click)="isMenuOpen = false" class="auth-register px-4 py-2.5 text-sm font-medium rounded-lg">Register</a>
+        <div class="auth-mobile-menu flex flex-col items-stretch gap-1 absolute md:relative bg-inherit w-full start-0 top-full p-4 shadow-lg z-50" style="background-color: var(--color-surface); border-top: 1px solid var(--color-border);">
+          <a routerLink="/login" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.login') }}</a>
+          <a routerLink="/Register" routerLinkActive="active-link" (click)="isMenuOpen = false" class="auth-register px-4 py-2.5 text-sm font-medium rounded-lg">{{ i18n.t('nav.register') }}</a>
         </div>
       }
     </div>

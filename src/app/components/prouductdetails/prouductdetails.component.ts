@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProudctsService } from '../../core/servises2/proudcts.service';
 import { Iproduct } from '../../core/interface/iproduct';
@@ -7,6 +7,7 @@ import { CartService } from '../../core/servies4/cart.service';
 import { WishlistService } from '../../core/services/wishlist.service';
 import { ProductService } from '../../servies6/product.service';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-prouductdetails',
   standalone: true,
@@ -15,6 +16,8 @@ import { ProductService } from '../../servies6/product.service';
   styleUrl: './prouductdetails.component.css'
 })
 export class ProuductdetailsComponent implements OnInit{
+  readonly i18n = inject(TranslationService);
+
 
   customOptions: OwlOptions = {
     loop: true,

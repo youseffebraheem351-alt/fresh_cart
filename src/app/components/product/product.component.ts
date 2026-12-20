@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { SearchPipe } from '../../core/pipes/search.pipe';
@@ -11,6 +11,7 @@ import { WishlistService } from '../../core/services/wishlist.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastrService } from 'ngx-toastr';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-product',
   standalone: true,
@@ -19,6 +20,8 @@ import { ToastrService } from 'ngx-toastr';
   styleUrl: './product.component.css'
 })
 export class ProductComponent implements OnInit, OnDestroy {
+  readonly i18n = inject(TranslationService);
+
   constructor(private _ProductService:ProductService , private _CartService:CartService, private route: ActivatedRoute, public wishlist: WishlistService, private toastr: ToastrService , public auth: AuthService , private _Router: Router){}
 productData:Iproduct[] = []
 productsub !:Subscription
@@ -109,7 +112,7 @@ getCart(productId:string) {
       
       
 
-      this.toastr.info(res.message, 'FreshCart' , {timeOut:2000 , closeButton:true})
+      this.toastr.info(this.i18n.api(res.message), 'FreshCart' , {timeOut:2000 , closeButton:true})
     },
   
   })

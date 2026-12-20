@@ -1,9 +1,10 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminService } from '../../core/services/admin.service';
 import { AuthService } from '../../core/services/auth.service';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-profile',
   standalone: true,
@@ -12,6 +13,8 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrl: './profile.component.css'
 })
 export class ProfileComponent implements OnInit {
+  readonly i18n = inject(TranslationService);
+
   user: any = null;
   lastOrder: any = null;
   loading = true;

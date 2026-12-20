@@ -1,10 +1,11 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { BrandService } from '../../servies6/brand.service';
 import { Subscription } from 'rxjs';
 import { Ibarnd } from '../../core/interface/ibarnd';
 import { Router } from '@angular/router';
 import { ProductService } from '../../servies6/product.service';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-brand',
   standalone: true,
@@ -13,6 +14,8 @@ import { ProductService } from '../../servies6/product.service';
   styleUrl: './brand.component.css'
 })
 export class BrandComponent implements OnInit {
+  readonly i18n = inject(TranslationService);
+
 
   constructor(private _BrandService:BrandService, private _ProductService: ProductService, private router: Router){}
   allBrands:Ibarnd[]=[];

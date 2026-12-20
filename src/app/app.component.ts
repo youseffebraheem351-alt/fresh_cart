@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { AuthComponent } from "./layout/auth/auth.component";
 import { MainComponent } from './layout/main/main.component';
@@ -9,6 +9,7 @@ import { NgxSpinnerComponent } from 'ngx-spinner';
 
 
 
+import { TranslationService } from './core/i18n/translation.service';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -17,6 +18,8 @@ import { NgxSpinnerComponent } from 'ngx-spinner';
   styleUrl: './app.component.css'
 })
 export class AppComponent {
+  readonly i18n = inject(TranslationService);
+
   constructor(private router: Router) {}
 
   isAuthRoute(): boolean {

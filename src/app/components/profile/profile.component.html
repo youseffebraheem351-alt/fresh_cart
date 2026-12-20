@@ -1,12 +1,12 @@
 <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
   <div class="mb-6">
-    <span class="section-eyebrow">Your account</span>
-    <h1 class="section-title text-3xl mt-1">Profile</h1>
+    <span class="section-eyebrow">{{ i18n.t('profile.eyebrow') }}</span>
+    <h1 class="section-title text-3xl mt-1">{{ i18n.t('profile.title') }}</h1>
   </div>
 
   @if (loading) {
     <div class="surface-card p-6 text-sm" style="color: var(--color-text-muted);">
-      <i class="fa-solid fa-spinner fa-spin mr-2"></i> Loading your profile...
+      <i class="fa-solid fa-spinner fa-spin ms-2"></i> {{ i18n.t('profile.loading') }}
     </div>
   }
 
@@ -18,49 +18,49 @@
             {{ user?.name?.charAt(0)?.toUpperCase() || 'U' }}
           </div>
           <div>
-            <p class="text-xs uppercase tracking-wide" style="color: var(--color-text-muted);">Welcome back</p>
-            <h2 class="text-2xl font-semibold" style="color: var(--color-text);">{{ user?.name || 'User' }}</h2>
+            <p class="text-xs uppercase tracking-wide" style="color: var(--color-text-muted);">{{ i18n.t('profile.welcome') }}</p>
+            <h2 class="text-2xl font-semibold" style="color: var(--color-text);">{{ user?.name || i18n.t('profile.defaultName') }}</h2>
           </div>
         </div>
 
         <div class="space-y-4 text-sm">
           <div class="flex items-center justify-between gap-3 border-b pb-3" style="border-color: var(--color-border);">
-            <span style="color: var(--color-text-muted);">Email</span>
-            <strong style="color: var(--color-text);">{{ user?.email || 'No email available' }}</strong>
+            <span style="color: var(--color-text-muted);">{{ i18n.t('profile.email') }}</span>
+            <strong style="color: var(--color-text);">{{ user?.email || i18n.t('profile.noEmail') }}</strong>
           </div>
           <div class="flex items-center justify-between gap-3 border-b pb-3" style="border-color: var(--color-border);">
-            <span style="color: var(--color-text-muted);">Role</span>
-            <strong style="color: var(--color-text);">{{ user?.role || 'Customer' }}</strong>
+            <span style="color: var(--color-text-muted);">{{ i18n.t('profile.role') }}</span>
+            <strong style="color: var(--color-text);">{{ user?.role || i18n.t('profile.customer') }}</strong>
           </div>
           <div class="flex items-center justify-between gap-3" style="border-color: var(--color-border);">
-            <span style="color: var(--color-text-muted);">Member since</span>
-            <strong style="color: var(--color-text);">{{ (user?.iat || 0) * 1000 | date:'mediumDate' }}</strong>
+            <span style="color: var(--color-text-muted);">{{ i18n.t('profile.memberSince') }}</span>
+            <strong style="color: var(--color-text);">{{ (user?.iat || 0) * 1000 | date:'mediumDate':'' : i18n.dateLocale() }}</strong>
           </div>
         </div>
       </div>
 
       <div class="surface-card p-5 sm:p-6">
-        <p class="text-xs uppercase tracking-wide mb-3" style="color: var(--color-text-muted);">Latest order</p>
+        <p class="text-xs uppercase tracking-wide mb-3" style="color: var(--color-text-muted);">{{ i18n.t('profile.latestOrder') }}</p>
         @if (!lastOrder) {
           <div class="empty-state">
             <i class="fa-solid fa-box-open"></i>
-            <p class="text-sm" style="color: var(--color-text-muted);">No recent order yet.</p>
+            <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('profile.noOrder') }}</p>
           </div>
         } @else {
           <div class="space-y-3">
             <div>
-              <p class="text-sm" style="color: var(--color-text-muted);">Order ID</p>
+              <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('profile.orderId') }}</p>
               <strong style="color: var(--color-text);">#{{ lastOrder._id?.slice(-8) }}</strong>
             </div>
             <div>
-              <p class="text-sm" style="color: var(--color-text-muted);">Date</p>
-              <strong style="color: var(--color-text);">{{ lastOrder.createdAt | date:'mediumDate' }}</strong>
+              <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('profile.date') }}</p>
+              <strong style="color: var(--color-text);">{{ lastOrder.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</strong>
             </div>
             <div>
-              <p class="text-sm" style="color: var(--color-text-muted);">Total</p>
+              <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('profile.total') }}</p>
               <strong style="color: var(--color-primary);">{{ lastOrder.totalOrderPrice ?? 0 }} EGP</strong>
             </div>
-            <a [routerLink]="['/my-orders', lastOrder._id]" class="btn-primary inline-flex mt-2">View order</a>
+            <a [routerLink]="['/my-orders', lastOrder._id]" class="btn-primary inline-flex mt-2">{{ i18n.t('profile.viewOrder') }}</a>
           </div>
         }
       </div>

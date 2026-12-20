@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProductService } from '../../servies6/product.service';
 import { CategoriesService } from '../../servies6/categories.service';
@@ -6,6 +6,7 @@ import { BrandService } from '../../servies6/brand.service';
 import { AdminService } from '../../core/services/admin.service';
 import { forkJoin } from 'rxjs';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-admin',
   standalone: true,
@@ -14,6 +15,8 @@ import { forkJoin } from 'rxjs';
   styleUrl: './admin.component.css'
 })
 export class AdminComponent implements OnInit {
+  readonly i18n = inject(TranslationService);
+
   products: any[] = [];
   categories: any[] = [];
   brands: any[] = [];

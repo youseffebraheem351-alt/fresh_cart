@@ -1,10 +1,11 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CategoriesService } from '../../servies6/categories.service';
 import { Subscription } from 'rxjs';
 import { Icategories } from '../../core/interface/icategories';
 import { Router } from '@angular/router';
 import { ProductService } from '../../servies6/product.service';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-categories',
   standalone: true,
@@ -13,6 +14,8 @@ import { ProductService } from '../../servies6/product.service';
   styleUrl: './categories.component.css'
 })
 export class CategoriesComponent implements OnInit {
+  readonly i18n = inject(TranslationService);
+
   categData:Icategories[]=[];
   categId!:Icategories;
   

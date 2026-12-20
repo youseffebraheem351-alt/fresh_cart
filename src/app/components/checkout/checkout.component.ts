@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -13,6 +13,7 @@ import { PaymentService } from '../../core/servies5/payment.service';
 import { CartService } from '../../core/servies4/cart.service';
 import { Icart } from '../../core/interface/icart';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 /**
  * Normalizes a product name for comparison: trims outer whitespace,
  * collapses repeated internal whitespace, and lower-cases it.
@@ -57,6 +58,8 @@ function matchProductNameValidator(getExpectedNames: () => string[]) {
   styleUrl: './checkout.component.css'
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
+  readonly i18n = inject(TranslationService);
+
 
   constructor(
     private _ActivatedRoute: ActivatedRoute,

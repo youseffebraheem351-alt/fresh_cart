@@ -1,6 +1,6 @@
 import { CategoriesComponent } from './../categories/categories.component';
 import { Iproduct, Category } from './../../core/interface/iproduct';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ProudctsService } from '../../core/servises2/proudcts.service';
 import { userInfo } from 'os';
 import { Subscription } from 'rxjs';
@@ -19,6 +19,7 @@ import { NgxSpinnerService } from 'ngx-spinner';
 import { WishlistService } from '../../core/services/wishlist.service';
 import { AuthService } from '../../core/services/auth.service';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -27,6 +28,8 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrl: './home.component.css'
 })
 export class HomeComponent implements OnInit ,OnDestroy{
+  readonly i18n = inject(TranslationService);
+
 [x: string]: any;
 
   constructor(private _ProudctsService:ProudctsService , private _CategoriesService:CategoriesService , private _CartService:CartService,private _ToastrService:ToastrService , private _NgxSpinnerService:NgxSpinnerService, public wishlist: WishlistService , public auth: AuthService , private _Router: Router){}
@@ -158,7 +161,7 @@ getCart(productId:string) {
       
       
 
-      this._ToastrService.info(res.message, 'fresh cart' , {timeOut:2000 , closeButton:true})
+      this._ToastrService.info(this.i18n.api(res.message), 'FreshCart' , {timeOut:2000 , closeButton:true})
     },
   
   })

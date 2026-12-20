@@ -56,3 +56,33 @@
 	.admin-stat-grid { grid-template-columns: 1fr; }
 	.admin-list__row > small { display: none; }
 }
+
+/* Right-to-left: the sidebar and its drawer move to the other side. */
+:host-context(html[dir="rtl"]) .admin-sidebar {
+	border-right: 0;
+	border-left: 1px solid var(--color-border);
+}
+:host-context(html[dir="rtl"]) .admin-sidebar__caption {
+	margin: .4rem 2.9rem 1.5rem 0;
+}
+:host-context(html[dir="rtl"]) .admin-sidebar__nav button {
+	text-align: right;
+}
+:host-context(html[dir="rtl"]) .admin-list__main strong,
+:host-context(html[dir="rtl"]) .admin-list__main small {
+	text-align: right;
+}
+
+@media (max-width: 700px) {
+	:host-context(html[dir="rtl"]) .admin-menu-toggle {
+		right: auto;
+		left: 1rem;
+	}
+	:host-context(html[dir="rtl"]) .admin-sidebar {
+		inset: 68px 0 0 auto;
+		transform: translateX(105%);
+	}
+	:host-context(html[dir="rtl"]) .admin-sidebar.is-open {
+		transform: translateX(0);
+	}
+}

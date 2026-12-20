@@ -1,10 +1,11 @@
 import { NgClass } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, inject } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { Router, RouterLink } from '@angular/router';
 import { Subscriber, Subscription } from 'rxjs';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-register',
   standalone: true,
@@ -13,6 +14,8 @@ import { Subscriber, Subscription } from 'rxjs';
   styleUrl: './register.component.css'
 })
 export class RegisterComponent implements OnDestroy{
+  readonly i18n = inject(TranslationService);
+
    regitsersub!:Subscription
  constructor(private _AuthService:AuthService ,private _Router:Router){}
 
@@ -46,7 +49,7 @@ registeruser(){
     this.regitsersub = this._AuthService.registeruser(this.registerform.value).subscribe({
       next:(res)=>{
         console.log(res)
-        this.resmessage =res.message;
+        this.resmessage = this.i18n.api(res.message);
         this.loading=false
 
         
@@ -56,7 +59,7 @@ registeruser(){
 
       },
       error:(error)=>{console.log(error.error.message)
-        this.resmessage = error.error.message;
+        this.resmessage = this.i18n.api(error.error.message);
         this.loading=false
       }
     })

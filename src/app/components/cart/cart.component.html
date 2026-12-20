@@ -1,8 +1,8 @@
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
   <div class="mb-6">
-    <span class="section-eyebrow">Your cart</span>
-    <h1 class="section-title text-3xl mt-1">Shopping cart</h1>
+    <span class="section-eyebrow">{{ i18n.t('cart.eyebrow') }}</span>
+    <h1 class="section-title text-3xl mt-1">{{ i18n.t('cart.title') }}</h1>
   </div>
 
   @if (cartData) {
@@ -29,21 +29,21 @@
                 (click)="removeitem(item.product._id)"
                 class="text-xs font-medium mt-1.5 hover:underline"
                 style="color: var(--color-error);">
-                Remove
+                {{ i18n.t('cart.remove') }}
               </button>
-              <button type="button" (click)="toggleWishlist(item.product._id)" class="btn-icon mt-2" [attr.aria-label]="wishlist.has(item.product._id) ? 'Remove from wishlist' : 'Add to wishlist'">
+              <button type="button" (click)="toggleWishlist(item.product._id)" class="btn-icon mt-2" [attr.aria-label]="wishlist.has(item.product._id) ? i18n.t('common.removeFromWishlist') : i18n.t('common.addToWishlist')">
                 <i [class]="wishlist.has(item.product._id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
               </button>
             </div>
 
             <div class="qty-control">
               @if (item.count > 1) {
-                <button (click)="updatequant(item.product._id ,item.count - 1)" aria-label="Decrease quantity">−</button>
+                <button (click)="updatequant(item.product._id ,item.count - 1)" [attr.aria-label]="i18n.t('cart.decreaseQty')">−</button>
               } @else {
                 <span class="w-[26px]"></span>
               }
               <span class="font-semibold w-5 text-center text-sm" style="color: var(--color-text);">{{item.count}}</span>
-              <button (click)="updatequant(item.product._id ,item.count + 1)" aria-label="Increase quantity">+</button>
+              <button (click)="updatequant(item.product._id ,item.count + 1)" [attr.aria-label]="i18n.t('cart.increaseQty')">+</button>
             </div>
           </div>
         }
@@ -51,11 +51,11 @@
 
       <div class="order-summary mt-0">
         <div class="order-summary__row">
-          <span>Items</span>
+          <span>{{ i18n.t('cart.items') }}</span>
           <span>{{cartData.products.length}}</span>
         </div>
         <div class="order-summary__total">
-          <span>Total</span>
+          <span>{{ i18n.t('cart.total') }}</span>
           <span>{{cartData.totalCartPrice | currency:'GBP'}}</span>
         </div>
       </div>
@@ -65,15 +65,15 @@
         <button
           [routerLink]="['/checkout' ,cartData._id]"
           class="btn-main px-8 !py-3">
-          Proceed to checkout <i class="fa-solid fa-arrow-right ml-1"></i>
+          {{ i18n.t('cart.checkout') }} <i class="fa-solid fa-arrow-right ms-1"></i>
         </button>
       </div>
     } @else {
       <div class="empty-state surface-card">
         <i class="fa-solid fa-cart-shopping"></i>
-        <h2 class="section-title text-xl">Your cart is empty</h2>
-        <p class="text-sm" style="color: var(--color-text-muted);">Browse products and add your favourites.</p>
-        <a routerLink="/product" class="btn-main mt-2 !px-6">Start shopping</a>
+        <h2 class="section-title text-xl">{{ i18n.t('cart.emptyTitle') }}</h2>
+        <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('cart.emptyBody') }}</p>
+        <a routerLink="/product" class="btn-main mt-2 !px-6">{{ i18n.t('cart.startShopping') }}</a>
       </div>
     }
   }

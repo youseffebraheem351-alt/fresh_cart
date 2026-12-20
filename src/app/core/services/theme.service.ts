@@ -1,4 +1,5 @@
-import { Injectable, signal, effect } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject, signal, effect } from '@angular/core';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -7,13 +8,14 @@ export type ThemeMode = 'light' | 'dark';
 })
 export class ThemeService {
   private readonly storageKey = 'freshcart-theme';
+  private readonly document = inject(DOCUMENT);
 
   mode = signal<ThemeMode>(this.getInitialTheme());
 
   constructor() {
     effect(() => {
       const value = this.mode();
-      const root = document.documentElement;
+      const root = this.document.documentElement;
       if (value === 'dark') {
         root.classList.add('dark');
       } else {

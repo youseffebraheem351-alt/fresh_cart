@@ -1,19 +1,19 @@
 <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
   <div class="text-center mb-6">
-    <span class="section-eyebrow">Last step</span>
-    <h1 class="section-title text-3xl mt-1">Checkout &amp; secure payment</h1>
+    <span class="section-eyebrow">{{ i18n.t('checkout.eyebrow') }}</span>
+    <h1 class="section-title text-3xl mt-1">{{ i18n.t('checkout.title') }}</h1>
   </div>
 
   <div class="step-indicator mb-8">
     <div class="step-indicator__dot">1</div>
-    <span class="step-indicator__label">Cart</span>
+    <span class="step-indicator__label">{{ i18n.t('checkout.stepCart') }}</span>
     <div class="step-indicator__line"></div>
     <div class="step-indicator__dot">2</div>
-    <span class="step-indicator__label">Shipping</span>
+    <span class="step-indicator__label">{{ i18n.t('checkout.stepShipping') }}</span>
     <div class="step-indicator__line"></div>
     <div class="step-indicator__dot is-pending">3</div>
-    <span class="step-indicator__label" style="color: var(--color-text-muted);">Payment</span>
+    <span class="step-indicator__label" style="color: var(--color-text-muted);">{{ i18n.t('checkout.stepPayment') }}</span>
   </div>
 
   <div class="checkout-layout">
@@ -21,13 +21,13 @@
 
       @if (cartLoading) {
         <div class="flex items-center justify-center gap-2 py-3 text-sm" style="color: var(--color-text-muted);">
-          <i class="fa-solid fa-spinner fa-spin"></i> Loading your cart...
+          <i class="fa-solid fa-spinner fa-spin"></i> {{ i18n.t('checkout.loadingCart') }}
         </div>
       }
 
       @if (!cartLoading && cartLoadError) {
         <p class="text-sm rounded-lg px-4 py-3 mb-4" style="background-color: color-mix(in srgb, var(--color-error) 12%, transparent); color: var(--color-error);">
-          We couldn't load your cart. Please go back and try again.
+          {{ i18n.t('checkout.loadError') }}
         </p>
       }
 
@@ -35,51 +35,51 @@
 
       <!-- Details -->
       <div>
-        <label for="details" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">Delivery details</label>
+        <label for="details" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">{{ i18n.t('checkout.deliveryDetails') }}</label>
         <textarea formControlName="details" id="details" rows="3"
-          placeholder="Building, street, landmark..."
+          [placeholder]="i18n.t('checkout.deliveryPlaceholder')"
           class="form-control w-full p-3 text-sm"></textarea>
       </div>
 
       <!-- Phone -->
       <div>
-        <label for="phone" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">Phone</label>
-        <input type="tel" formControlName="phone" id="phone" placeholder="01xxxxxxxxx"
+        <label for="phone" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">{{ i18n.t('checkout.phone') }}</label>
+        <input type="tel" formControlName="phone" id="phone" [placeholder]="'01xxxxxxxxx'"
           class="form-control w-full p-3 text-sm">
 
         @if (shipingaddress.get("phone")?.errors && shipingaddress.get("phone")?.touched) {
           @if (shipingaddress.get("phone")?.getError("required")) {
-            <p class="text-xs mt-1.5" style="color: var(--color-error);">Phone is required</p>
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">{{ i18n.t('checkout.phoneRequired') }}</p>
           }
           @else if (shipingaddress.get("phone")?.getError("pattern")) {
-            <p class="text-xs mt-1.5" style="color: var(--color-error);">Phone must be an Egyptian number</p>
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">{{ i18n.t('checkout.phoneEgyptian') }}</p>
           }
         }
       </div>
 
       <!-- City -->
       <div>
-        <label for="city" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">City</label>
-        <input type="text" formControlName="city" id="city" placeholder="Cairo"
+        <label for="city" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">{{ i18n.t('checkout.city') }}</label>
+        <input type="text" formControlName="city" id="city" [placeholder]="i18n.t('checkout.cityPlaceholder')"
           class="form-control w-full p-3 text-sm">
 
         @if (shipingaddress.get("city")?.errors && shipingaddress.get("city")?.touched) {
           @if (shipingaddress.get("city")?.getError("required")) {
-            <p class="text-xs mt-1.5" style="color: var(--color-error);">City is required</p>
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">{{ i18n.t('checkout.cityRequired') }}</p>
           }
           @else if (shipingaddress.get("city")?.getError("pattern")) {
-            <p class="text-xs mt-1.5" style="color: var(--color-error);">City must be a valid name</p>
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">{{ i18n.t('checkout.cityInvalid') }}</p>
           }
         }
       </div>
 
       <!-- Product Name Validation -->
       <div>
-        <label for="productName" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">Product name</label>
+        <label for="productName" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">{{ i18n.t('checkout.productName') }}</label>
 
         @if (!cartLoading && selectedProductNames.length) {
           <div class="surface-card px-4 py-3 mb-3">
-            <p class="text-xs font-semibold mb-2" style="color: var(--color-text);">Products in this order</p>
+            <p class="text-xs font-semibold mb-2" style="color: var(--color-text);">{{ i18n.t('checkout.productsInOrder') }}</p>
             <div class="flex flex-wrap gap-2">
               @for (name of selectedProductNames; track name) {
                 <span class="text-xs rounded-full px-3 py-1" style="background: var(--color-primary-soft); color: var(--color-primary);">{{name}}</span>
@@ -89,16 +89,16 @@
         }
 
         <p class="text-xs mb-2" style="color: var(--color-text-muted);">
-          Product name is auto-filled from your cart, but you can still keep it consistent with the item you are ordering.
+          {{ i18n.t('checkout.productNameHint') }}
         </p>
 
         @if (!cartLoading && selectedProductNames.length === 1) {
           <p class="text-xs mb-1.5" style="color: var(--color-text-muted);">
-            Selected product: <span class="font-semibold" style="color: var(--color-text);">{{selectedProductNames[0]}}</span>
+            {{ i18n.t('checkout.selectedProduct') }} <span class="font-semibold" style="color: var(--color-text);">{{selectedProductNames[0]}}</span>
           </p>
         } @else if (!cartLoading && selectedProductNames.length > 1) {
           <p class="text-xs mb-1.5" style="color: var(--color-text-muted);">
-            Type the name of any product in your cart to confirm your order:
+            {{ i18n.t('checkout.confirmProduct') }}
           </p>
           <ul class="text-xs mb-1.5 list-disc list-inside" style="color: var(--color-text-muted);">
             @for (name of selectedProductNames; track name) {
@@ -108,21 +108,21 @@
         }
 
         <input type="text" formControlName="productName" id="productName"
-          [placeholder]="selectedProductNames[0] || 'Enter product name'"
+          [placeholder]="selectedProductNames[0] || i18n.t('checkout.productNamePlaceholder')"
           class="form-control w-full p-3 text-sm">
 
         @if (shipingaddress.get("productName")?.errors && shipingaddress.get("productName")?.touched) {
           @if (shipingaddress.get("productName")?.getError("required")) {
-            <p class="text-xs mt-1.5" style="color: var(--color-error);">Product name is required</p>
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">{{ i18n.t('checkout.productNameRequired') }}</p>
           }
           @else if (shipingaddress.get("productName")?.getError("nameMismatch")) {
-            <p class="text-xs mt-1.5" style="color: var(--color-error);">Product name must match selected product</p>
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">{{ i18n.t('checkout.productNameMismatch') }}</p>
           }
         }
       </div>
 
       <div class="flex items-center justify-center pt-1">
-        <span class="security-badge"><i class="fa-solid fa-lock"></i> Payments are encrypted and securely processed</span>
+        <span class="security-badge"><i class="fa-solid fa-lock"></i> {{ i18n.t('checkout.secureNote') }}</span>
       </div>
 
       <!-- Button -->
@@ -130,7 +130,7 @@
         class="btn-main w-full !py-3"
         type="submit"
         [disabled]="shipingaddress.invalid || cartLoading">
-        <i class="fa-solid fa-credit-card"></i> Continue to payment
+        <i class="fa-solid fa-credit-card"></i> {{ i18n.t('checkout.continueToPayment') }}
       </button>
 
     </form>
@@ -138,8 +138,8 @@
 
     <aside class="surface-card p-5 checkout-summary-card">
       <div class="checkout-summary__header">
-        <span class="section-eyebrow">Order summary</span>
-        <h2 class="section-title text-xl mt-1">Your basket</h2>
+        <span class="section-eyebrow">{{ i18n.t('checkout.summaryEyebrow') }}</span>
+        <h2 class="section-title text-xl mt-1">{{ i18n.t('checkout.basket') }}</h2>
       </div>
 
       @if (cartData?.products?.length) {
@@ -150,8 +150,8 @@
               <div class="checkout-item__content">
                 <p class="checkout-item__title">{{ item.product.title }}</p>
                 <div class="checkout-item__meta">
-                  <span>Qty: {{ item.count }}</span>
-                  <span>{{ item.price }} EGP</span>
+                  <span>{{ i18n.t('checkout.qty') }}: {{ item.count }}</span>
+                  <span>{{ item.price }} {{ i18n.t('common.currency') }}</span>
                 </div>
               </div>
             </div>
@@ -161,22 +161,22 @@
 
       <div class="checkout-summary__box">
         <div class="checkout-summary__row">
-          <span>Items</span>
+          <span>{{ i18n.t('cart.items') }}</span>
           <strong>{{ cartData?.products?.length ?? 0 }}</strong>
         </div>
         <div class="checkout-summary__row">
-          <span>Shipping</span>
-          <strong>Free</strong>
+          <span>{{ i18n.t('checkout.shipping') }}</span>
+          <strong>{{ i18n.t('checkout.free') }}</strong>
         </div>
         <div class="checkout-summary__row checkout-summary__total">
-          <span>Total</span>
-          <strong>{{ cartData?.totalCartPrice ?? 0 }} EGP</strong>
+          <span>{{ i18n.t('cart.total') }}</span>
+          <strong>{{ cartData?.totalCartPrice ?? 0 }} {{ i18n.t('common.currency') }}</strong>
         </div>
       </div>
 
       <div class="checkout-badges">
-        <span><i class="fa-solid fa-truck-fast"></i> Fast delivery</span>
-        <span><i class="fa-solid fa-shield-heart"></i> Secure checkout</span>
+        <span><i class="fa-solid fa-truck-fast"></i> {{ i18n.t('checkout.fastDelivery') }}</span>
+        <span><i class="fa-solid fa-shield-heart"></i> {{ i18n.t('checkout.secureCheckout') }}</span>
       </div>
     </aside>
   </div>

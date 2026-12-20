@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-notfound',
   standalone: true,
@@ -9,5 +10,7 @@ import { RouterLink } from '@angular/router';
   styleUrl: './notfound.component.css'
 })
 export class NotfoundComponent {
+  readonly i18n = inject(TranslationService);
+
 
 }

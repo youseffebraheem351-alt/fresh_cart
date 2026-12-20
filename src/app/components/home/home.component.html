@@ -8,13 +8,13 @@
         <div class="w-full md:w-8/12 relative rounded-[22px] overflow-hidden shadow-2xl">
           <owl-carousel-o [options]="mainslider">
             <ng-template carouselSlide>
-              <img src="assets/images/slider-image-1.jpeg" alt="Fresh produce" class="img1 object-cover">
+              <img src="assets/images/slider-image-1.jpeg" [alt]="i18n.t('home.freshProduceAlt')" class="img1 object-cover">
             </ng-template>
             <ng-template carouselSlide>
-              <img src="assets/images/slider-image-2.jpeg" alt="Fresh produce" class="img1 object-cover">
+              <img src="assets/images/slider-image-2.jpeg" [alt]="i18n.t('home.freshProduceAlt')" class="img1 object-cover">
             </ng-template>
             <ng-template carouselSlide>
-              <img src="assets/images/slider-image-3.jpeg" alt="Fresh produce" class="img1 object-cover">
+              <img src="assets/images/slider-image-3.jpeg" [alt]="i18n.t('home.freshProduceAlt')" class="img1 object-cover">
             </ng-template>
           </owl-carousel-o>
 
@@ -23,10 +23,10 @@
         <!-- Side banners -->
         <div class="w-full md:w-4/12 flex flex-col gap-4">
           <div class="rounded-2xl overflow-hidden shadow-lg">
-            <img src="assets/images/grocery-banner.png" alt="Weekly offer" class="img2 object-cover">
+            <img src="assets/images/grocery-banner.png" [alt]="i18n.t('home.weeklyOfferAlt')" class="img2 object-cover">
           </div>
           <div class="rounded-2xl overflow-hidden shadow-lg">
-            <img src="assets/images/grocery-banner-2.jpeg" alt="Seasonal picks" class="img2 object-cover">
+            <img src="assets/images/grocery-banner-2.jpeg" [alt]="i18n.t('home.seasonalPicksAlt')" class="img2 object-cover">
           </div>
         </div>
 
@@ -39,8 +39,8 @@
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
   <div class="flex items-end justify-between mb-4">
     <div>
-      <span class="section-eyebrow">Browse by department</span>
-      <h2 class="section-title text-2xl mt-1">Shop popular categories</h2>
+      <span class="section-eyebrow">{{ i18n.t('home.browseByDepartment') }}</span>
+      <h2 class="section-title text-2xl mt-1">{{ i18n.t('home.popularCategories') }}</h2>
     </div>
   </div>
   <owl-carousel-o [options]="customOptions">
@@ -60,14 +60,14 @@
 
   <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
     <div>
-      <span class="section-eyebrow">Handpicked for you</span>
-      <h2 class="section-title text-2xl mt-1">Today's fresh picks</h2>
+      <span class="section-eyebrow">{{ i18n.t('home.handpicked') }}</span>
+      <h2 class="section-title text-2xl mt-1">{{ i18n.t('home.picksTitle') }}</h2>
     </div>
 
     <div class="relative w-full sm:w-80">
-      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" style="color: var(--color-text-muted);"></i>
-      <input [(ngModel)]="searchinput" type="text" placeholder="Search products..."
-        class="form-control w-full pl-9 pr-3 py-2.5 text-sm">
+      <i class="fa-solid fa-magnifying-glass absolute start-3.5 top-1/2 -translate-y-1/2 text-sm" style="color: var(--color-text-muted);"></i>
+      <input [(ngModel)]="searchinput" type="text" [placeholder]="i18n.t('home.searchPlaceholder')"
+        class="form-control w-full ps-9 pe-3 py-2.5 text-sm">
     </div>
   </div>
 
@@ -80,7 +80,7 @@
         <div class="product-card__media" [routerLink]="['/Prouductdetails', product._id]">
           <img [src]="product.imageCover" [alt]="product.title" loading="lazy">
         </div>
-        <button type="button" class="product-card__wishlist" (click)="toggleWishlist(product._id)" [attr.aria-label]="wishlist.has(product._id) ? 'Remove from wishlist' : 'Add to wishlist'">
+        <button type="button" class="product-card__wishlist" (click)="toggleWishlist(product._id)" [attr.aria-label]="wishlist.has(product._id) ? i18n.t('common.removeFromWishlist') : i18n.t('common.addToWishlist')">
           <i [class]="wishlist.has(product._id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
         </button>
 
@@ -89,7 +89,7 @@
           <h3 class="product-card__title" [routerLink]="['/Prouductdetails', product._id]" style="cursor: pointer;">{{product.title.split(' ').splice(0,4).join(' ')}}</h3>
 
           <div class="product-card__footer">
-            <span class="product-card__price">{{product.price}} EGP</span>
+            <span class="product-card__price">{{product.price}} {{ i18n.t('common.currency') }}</span>
             <div class="product-card__rating">
               @for (star of [1,2,3,4,5].slice(0 , product.ratingsAverage); track $index) {
                 <i class="fa-solid fa-star"></i>
@@ -102,7 +102,7 @@
           </div>
 
           <button class="btn-main product-card__cta" (click)="getCart(product._id)">
-            Add to cart
+            {{ i18n.t('common.addToCart') }}
           </button>
         </div>
       </div>

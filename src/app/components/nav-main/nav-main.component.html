@@ -9,24 +9,26 @@
 
       <!-- Desktop Links (centered) -->
       <div class="hidden md:flex items-center justify-center flex-1 gap-1">
-        <a routerLink="/home" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Home</a>
-        <a routerLink="/product" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Products</a>
-        <a routerLink="/categories" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Categories</a>
-        <a routerLink="/brand" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">Brands</a>
-        @if (auth.isAdmin) { <a routerLink="/admin" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-primary);">Admin</a> }
+        <a routerLink="/home" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">{{ i18n.t('nav.home') }}</a>
+        <a routerLink="/product" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">{{ i18n.t('nav.products') }}</a>
+        <a routerLink="/categories" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">{{ i18n.t('nav.categories') }}</a>
+        <a routerLink="/brand" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">{{ i18n.t('nav.brands') }}</a>
+        @if (auth.isAdmin) { <a routerLink="/admin" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-primary);">{{ i18n.t('nav.admin') }}</a> }
       </div>
 
       <!-- Right Side -->
       <div class="hidden md:flex items-center gap-2">
 
         <!-- Theme toggle -->
-        <button (click)="themeService.toggle()" class="btn-icon" aria-label="Toggle dark mode" type="button">
+        <button (click)="themeService.toggle()" class="btn-icon" [attr.aria-label]="i18n.t('nav.toggleTheme')" type="button">
           @if (themeService.mode() === 'dark') {
             <i class="fa-solid fa-sun"></i>
           } @else {
             <i class="fa-solid fa-moon"></i>
           }
         </button>
+
+        <app-lang-switch></app-lang-switch>
 
         <!-- Social Icons -->
         <div class="flex items-center gap-3 px-3 border-x mx-1" style="border-color: var(--color-border);">
@@ -37,29 +39,29 @@
         </div>
 
         <!-- Cart -->
-        <a routerLink="/cart" class="btn-icon relative" aria-label="Cart">
+        <a routerLink="/cart" class="btn-icon relative" [attr.aria-label]="i18n.t('nav.cart')">
           <i class="fas fa-shopping-cart"></i>
-          <span class="absolute -top-1 -right-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center"
+          <span class="absolute -top-1 -end-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center"
                 style="background-color: var(--color-primary); color: var(--on-primary);">
             {{cartcount}}
           </span>
         </a>
 
         <div class="relative">
-          <button type="button" (click)="toggleWishlist()" class="btn-icon relative" aria-label="Wishlist">
+          <button type="button" (click)="toggleWishlist()" class="btn-icon relative" [attr.aria-label]="i18n.t('nav.wishlist')">
             <i [class]="wishlistItems.length ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
-            @if (wishlistItems.length) { <span class="absolute -top-1 -right-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center" style="background-color: var(--color-error); color: #fff;">{{wishlistItems.length}}</span> }
+            @if (wishlistItems.length) { <span class="absolute -top-1 -end-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center" style="background-color: var(--color-error); color: #fff;">{{wishlistItems.length}}</span> }
           </button>
           @if (wishlistOpen) {
-            <div class="wishlist-popover surface-card absolute right-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] p-3">
-              <div class="flex items-center justify-between mb-2"><strong>Favorites</strong><button type="button" class="btn-icon" (click)="wishlistOpen = false" aria-label="Close favorites"><i class="fa-solid fa-xmark"></i></button></div>
-              @if (!wishlistItems.length) { <p class="text-sm py-5 text-center" style="color: var(--color-text-muted);">No favorites yet.</p> }
+            <div class="wishlist-popover surface-card absolute end-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] p-3">
+              <div class="flex items-center justify-between mb-2"><strong>{{ i18n.t('nav.favorites') }}</strong><button type="button" class="btn-icon" (click)="wishlistOpen = false" [attr.aria-label]="i18n.t('nav.closeFavorites')"><i class="fa-solid fa-xmark"></i></button></div>
+              @if (!wishlistItems.length) { <p class="text-sm py-5 text-center" style="color: var(--color-text-muted);">{{ i18n.t('nav.noFavorites') }}</p> }
               @for (item of wishlistItems; track item._id) {
                 <div class="flex items-center gap-2 py-2 border-t" style="border-color: var(--color-border);">
                   <img [src]="item.imageCover" [alt]="item.title" class="w-11 h-11 rounded object-cover">
                   <span class="text-xs flex-1 line-clamp-2">{{item.title}}</span>
-                  <button type="button" class="btn-icon" (click)="addWishlistItemToCart(item._id)" aria-label="Add favorite to cart"><i class="fa-solid fa-cart-plus"></i></button>
-                  <button type="button" class="btn-icon" (click)="removeWishlistItem(item._id)" aria-label="Remove favorite"><i class="fa-solid fa-trash"></i></button>
+                  <button type="button" class="btn-icon" (click)="addWishlistItemToCart(item._id)" [attr.aria-label]="i18n.t('nav.addFavoriteToCart')"><i class="fa-solid fa-cart-plus"></i></button>
+                  <button type="button" class="btn-icon" (click)="removeWishlistItem(item._id)" [attr.aria-label]="i18n.t('nav.removeFavorite')"><i class="fa-solid fa-trash"></i></button>
                 </div>
               }
             </div>
@@ -68,16 +70,17 @@
 
         <!-- Account -->
         @if (auth.isLoggedIn) {
-          <a (click)="logout()" class="btn-secondary !py-1.5 !px-4 !text-xs cursor-pointer">Log out</a>
+          <a (click)="logout()" class="btn-secondary !py-1.5 !px-4 !text-xs cursor-pointer">{{ i18n.t('nav.logout') }}</a>
         } @else {
-          <a routerLink="/login" class="btn-secondary !py-1.5 !px-4 !text-xs cursor-pointer">Sign in</a>
-          <a routerLink="/Register" class="btn-main !py-1.5 !px-4 !text-xs cursor-pointer">Sign up</a>
+          <a routerLink="/login" class="btn-secondary !py-1.5 !px-4 !text-xs cursor-pointer">{{ i18n.t('nav.signIn') }}</a>
+          <a routerLink="/Register" class="btn-main !py-1.5 !px-4 !text-xs cursor-pointer">{{ i18n.t('nav.signUp') }}</a>
         }
       </div>
 
       <!-- Mobile Controls -->
       <div class="md:hidden flex items-center gap-1">
-        <button (click)="themeService.toggle()" class="btn-icon" aria-label="Toggle dark mode" type="button">
+        <app-lang-switch [compact]="true"></app-lang-switch>
+        <button (click)="themeService.toggle()" class="btn-icon" [attr.aria-label]="i18n.t('nav.toggleTheme')" type="button">
           @if (themeService.mode() === 'dark') {
             <i class="fa-solid fa-sun"></i>
           } @else {
@@ -87,14 +90,14 @@
         <button
           (click)="toggleMenu()"
           class="btn-icon"
-          aria-label="Toggle menu">
+          [attr.aria-label]="i18n.t('nav.toggleMenu')">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
         </button>
-        <button type="button" (click)="toggleWishlist()" class="btn-icon relative" aria-label="Favorites">
+        <button type="button" (click)="toggleWishlist()" class="btn-icon relative" [attr.aria-label]="i18n.t('nav.favorites')">
           <i [class]="wishlistItems.length ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
-          @if (wishlistItems.length) { <span class="absolute -top-1 -right-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center" style="background-color: var(--color-error); color: #fff;">{{wishlistItems.length}}</span> }
+          @if (wishlistItems.length) { <span class="absolute -top-1 -end-1 text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center" style="background-color: var(--color-error); color: #fff;">{{wishlistItems.length}}</span> }
         </button>
       </div>
     </div>
@@ -102,33 +105,33 @@
     <!-- Mobile Menu -->
     @if (isMenuOpen) {
       <div class="main-mobile-menu md:hidden flex flex-col gap-1 pb-4 border-t pt-3" style="border-color: var(--color-border);">
-        <a routerLink="/home" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Home</a>
-        <a routerLink="/product" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Products</a>
-        <a routerLink="/categories" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Categories</a>
-        <a routerLink="/brand" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Brands</a>
-        @if (auth.isAdmin) { <a routerLink="/admin" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-primary);">Admin</a> }
-        <button type="button" (click)="toggleWishlist()" class="px-4 py-2.5 text-left text-sm font-medium rounded-lg" style="color: var(--color-text-muted);"><i [class]="wishlistItems.length ? 'fa-solid fa-heart mr-2' : 'fa-regular fa-heart mr-2'"></i>Favorites ({{wishlistItems.length}})</button>
+        <a routerLink="/home" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.home') }}</a>
+        <a routerLink="/product" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.products') }}</a>
+        <a routerLink="/categories" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.categories') }}</a>
+        <a routerLink="/brand" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.brands') }}</a>
+        @if (auth.isAdmin) { <a routerLink="/admin" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-primary);">{{ i18n.t('nav.admin') }}</a> }
+        <button type="button" (click)="toggleWishlist()" class="px-4 py-2.5 text-start text-sm font-medium rounded-lg" style="color: var(--color-text-muted);"><i [class]="wishlistItems.length ? 'fa-solid fa-heart ms-2' : 'fa-regular fa-heart ms-2'"></i>{{ i18n.t('nav.favoritesWithCount', { count: wishlistItems.length }) }}</button>
         @if (wishlistOpen) {
           <div class="surface-card p-3 mx-2 mb-2">
-            @if (!wishlistItems.length) { <p class="text-sm py-3 text-center" style="color: var(--color-text-muted);">No favorites yet.</p> }
+            @if (!wishlistItems.length) { <p class="text-sm py-3 text-center" style="color: var(--color-text-muted);">{{ i18n.t('nav.noFavorites') }}</p> }
             @for (item of wishlistItems; track item._id) {
               <div class="flex items-center gap-2 py-2 border-t" style="border-color: var(--color-border);">
                 <img [src]="item.imageCover" [alt]="item.title" class="w-10 h-10 rounded object-cover">
                 <span class="text-xs flex-1 line-clamp-2">{{item.title}}</span>
-                <button type="button" class="btn-icon" (click)="addWishlistItemToCart(item._id)" aria-label="Add favorite to cart"><i class="fa-solid fa-cart-plus"></i></button>
-                <button type="button" class="btn-icon" (click)="removeWishlistItem(item._id)" aria-label="Remove favorite"><i class="fa-solid fa-trash"></i></button>
+                <button type="button" class="btn-icon" (click)="addWishlistItemToCart(item._id)" [attr.aria-label]="i18n.t('nav.addFavoriteToCart')"><i class="fa-solid fa-cart-plus"></i></button>
+                <button type="button" class="btn-icon" (click)="removeWishlistItem(item._id)" [attr.aria-label]="i18n.t('nav.removeFavorite')"><i class="fa-solid fa-trash"></i></button>
               </div>
             }
           </div>
         }
-        <a routerLink="/cart" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Cart ({{cartcount}})</a>
-        <a routerLink="/my-orders" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">My orders</a>
-        <a routerLink="/profile" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Profile</a>
+        <a routerLink="/cart" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.cartWithCount', { count: cartcount }) }}</a>
+        <a routerLink="/my-orders" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.myOrders') }}</a>
+        <a routerLink="/profile" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.profile') }}</a>
         @if (auth.isLoggedIn) {
-          <a (click)="logout()" class="px-4 py-2.5 text-sm font-medium rounded-lg cursor-pointer" style="color: var(--color-error);">Log out</a>
+          <a (click)="logout()" class="px-4 py-2.5 text-sm font-medium rounded-lg cursor-pointer" style="color: var(--color-error);">{{ i18n.t('nav.logout') }}</a>
         } @else {
-          <a routerLink="/login" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">Sign in</a>
-          <a routerLink="/Register" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-primary);">Sign up</a>
+          <a routerLink="/login" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.signIn') }}</a>
+          <a routerLink="/Register" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-primary);">{{ i18n.t('nav.signUp') }}</a>
         }
       </div>
     }

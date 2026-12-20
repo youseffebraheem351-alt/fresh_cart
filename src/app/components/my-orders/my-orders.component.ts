@@ -1,9 +1,10 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminService } from '../../core/services/admin.service';
 import { AuthService } from '../../core/services/auth.service';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-my-orders',
   standalone: true,
@@ -12,6 +13,8 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrl: './my-orders.component.css'
 })
 export class MyOrdersComponent implements OnInit {
+  readonly i18n = inject(TranslationService);
+
   orders: any[] = [];
   loading = true;
 

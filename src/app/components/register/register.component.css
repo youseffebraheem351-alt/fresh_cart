@@ -17,7 +17,7 @@
 
 .auth-submit {
   display: flex;
-  margin-left: auto;
+  margin-inline-start: auto;
   min-height: 39px;
 }
 

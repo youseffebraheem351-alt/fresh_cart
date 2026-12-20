@@ -1,10 +1,11 @@
 import { NgClass } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule , Validators} from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { Route, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -13,6 +14,8 @@ import { Subscription } from 'rxjs';
   styleUrl: './login.component.css'
 })
 export class LoginComponent implements OnInit , OnDestroy{
+  readonly i18n = inject(TranslationService);
+
   loginsub!:Subscription
   intervalid!:any
   constructor(private _AuthService:AuthService ,private _Router:Router){}
@@ -39,7 +42,7 @@ login(){
       this.loginsub =  this._AuthService.loginuser(this.loginUser.value).subscribe({
         next:(res)=>{
           console.log(res)
-          this.resmessage =res.message;
+          this.resmessage = this.i18n.api(res.message);
           this.loading=false
 
           this._AuthService.saveSession(res.token, res.user)
@@ -54,7 +57,7 @@ login(){
   
         },
         error:(error)=>{console.log(error.error.message)
-          this.resmessage = error.error.message;
+          this.resmessage = this.i18n.api(error.error.message);
           this.loading=false
         }
       })

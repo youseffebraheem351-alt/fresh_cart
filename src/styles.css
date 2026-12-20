@@ -823,3 +823,77 @@ html.dark .product-card__wishlist {
 .owl-theme .owl-dots .owl-dot.active span {
   background: var(--color-primary) !important;
 }
+
+/* ==========================================================================
+   RTL / ARABIC
+   ========================================================================== */
+
+/* Arabic needs a face that carries the glyphs; the Latin stack has none. */
+[dir="rtl"] body,
+[dir="rtl"] button,
+[dir="rtl"] input,
+[dir="rtl"] select,
+[dir="rtl"] textarea {
+  font-family: "Cairo", "Tajawal", "Segoe UI", "Noto Sans Arabic", var(--font-body);
+}
+
+[dir="rtl"] .section-title,
+[dir="rtl"] .footer-premium__brand,
+[dir="rtl"] .product-card__title,
+[dir="rtl"] .product-card__price,
+[dir="rtl"] .order-summary__total,
+[dir="rtl"] .checkout-summary__total,
+[dir="rtl"] .admin-sidebar__heading,
+[dir="rtl"] .admin-panel__heading h2,
+[dir="rtl"] .admin-stat strong,
+[dir="rtl"] .category-card__label h2,
+[dir="rtl"] .brand-card__name {
+  font-family: "Cairo", "Segoe UI", var(--font-display);
+}
+
+/* Directional icons point the other way in Arabic. */
+[dir="rtl"] .fa-arrow-right,
+[dir="rtl"] .fa-arrow-left,
+[dir="rtl"] .fa-chevron-right,
+[dir="rtl"] .fa-chevron-left,
+[dir="rtl"] .fa-angles-right,
+[dir="rtl"] .fa-angles-left {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .category-card__arrow {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .category-card:hover .category-card__arrow {
+  transform: scaleX(-1) translateX(4px);
+}
+
+/* The wishlist heart moves to the opposite corner of the card. */
+[dir="rtl"] .product-card__wishlist {
+  right: auto;
+  left: 10px;
+}
+
+/* Toasts read from the right like everything else. */
+[dir="rtl"] .toast-top-right {
+  right: auto;
+  left: 12px;
+}
+[dir="rtl"] .toast-container .ngx-toastr {
+  text-align: right;
+}
+
+/* The carousel's slide maths is written for left-to-right: keep its own
+   geometry and let only the text inside it follow the page direction. */
+[dir="rtl"] .owl-carousel {
+  direction: ltr;
+}
+[dir="rtl"] .owl-carousel .product-card,
+[dir="rtl"] .owl-carousel p {
+  direction: rtl;
+}
+
+/* A price never breaks between the number and its currency. */
+.product-card__price {
+  white-space: nowrap;
+}

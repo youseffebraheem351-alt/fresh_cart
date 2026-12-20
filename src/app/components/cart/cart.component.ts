@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CartService } from '../../core/servies4/cart.service';
 import { Subscription } from 'rxjs';
 import { Icart } from '../../core/interface/icart';
@@ -6,6 +6,7 @@ import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { WishlistService } from '../../core/services/wishlist.service';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-cart',
   standalone: true,
@@ -14,6 +15,8 @@ import { WishlistService } from '../../core/services/wishlist.service';
   styleUrl: './cart.component.css'
 })
 export class CartComponent implements OnInit , OnDestroy{
+  readonly i18n = inject(TranslationService);
+
 constructor(private _CartService:CartService, public wishlist: WishlistService){}
 cartData:Icart |null = null
 cartsub!:Subscription

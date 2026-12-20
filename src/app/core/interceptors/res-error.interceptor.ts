@@ -2,6 +2,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 import { inject } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
+import { TranslationService } from '../i18n/translation.service';
 
 // The API answers a stale stored token with "Expired Token, please login again".
 // That is not something to show a visitor: the dead session is dropped silently and
@@ -26,6 +27,7 @@ function clearStoredSession(): boolean {
 export const resErrorInterceptor: HttpInterceptorFn = (req, next) => {
 
   const _ToastrService = inject(ToastrService)
+  const i18n = inject(TranslationService)
 
   return next(req).pipe(
     catchError((error)=>{
@@ -48,7 +50,7 @@ export const resErrorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       if (typeof message === 'string' && message) {
-        _ToastrService.error(message, 'FreshCart')
+        _ToastrService.error(i18n.api(message), 'FreshCart')
       }
       return throwError( ()=> error)
 

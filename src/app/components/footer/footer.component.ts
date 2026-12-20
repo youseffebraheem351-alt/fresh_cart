@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
+import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-footer',
   standalone: true,
@@ -8,5 +9,7 @@ import { Component } from '@angular/core';
   styleUrl: './footer.component.css'
 })
 export class FooterComponent {
+  readonly i18n = inject(TranslationService);
+
 
 }

@@ -18,7 +18,7 @@
           <p class="mt-3 leading-relaxed" style="color: var(--color-text-muted);">{{productdetails.description}}</p>
 
           <div class="flex items-center gap-3 mt-5">
-            <span class="product-card__price text-2xl">{{productdetails.price}} EGP</span>
+            <span class="product-card__price text-2xl">{{productdetails.price}} {{ i18n.t('common.currency') }}</span>
             <div class="product-card__rating text-sm">
               @for (star of [1,2,3,4,5].slice(0 , productdetails.ratingsAverage); track $index) {
                 <i class="fa-solid fa-star"></i>
@@ -32,10 +32,10 @@
 
           <button type="button" (click)="toggleWishlist()" class="btn-secondary w-full sm:w-72 mt-6 !py-3">
             <i [class]="wishlist.has(productdetails._id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
-            {{wishlist.has(productdetails._id) ? 'Remove from wishlist' : 'Add to wishlist'}}
+            {{wishlist.has(productdetails._id) ? i18n.t('common.removeFromWishlist') : i18n.t('common.addToWishlist')}}
           </button>
           <button (click)="getCart(productdetails._id)" class="btn-main w-full sm:w-72 mt-3 !py-3">
-            <i class="fa-solid fa-cart-plus"></i> Add to cart
+            <i class="fa-solid fa-cart-plus"></i> {{ i18n.t('common.addToCart') }}
           </button>
         </div>
       </div>
@@ -44,8 +44,8 @@
     @if (relatedProducts.length) {
       <div class="mt-12">
         <div class="mb-5">
-          <span class="section-eyebrow">You may also like</span>
-          <h2 class="section-title text-2xl mt-1">Related products</h2>
+          <span class="section-eyebrow">{{ i18n.t('details.relatedEyebrow') }}</span>
+          <h2 class="section-title text-2xl mt-1">{{ i18n.t('details.relatedTitle') }}</h2>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
           @for (related of relatedProducts; track related._id) {
@@ -53,18 +53,18 @@
               <div class="product-card__media" [routerLink]="['/Prouductdetails', related._id]">
                 <img [src]="related.imageCover" [alt]="related.title" loading="lazy">
               </div>
-              <button type="button" class="product-card__wishlist" (click)="$event.stopPropagation(); toggleWishlistFromRelated(related._id, $event)" [attr.aria-label]="wishlist.has(related._id) ? 'Remove from wishlist' : 'Add to wishlist'">
+              <button type="button" class="product-card__wishlist" (click)="$event.stopPropagation(); toggleWishlistFromRelated(related._id, $event)" [attr.aria-label]="wishlist.has(related._id) ? i18n.t('common.removeFromWishlist') : i18n.t('common.addToWishlist')">
                 <i [class]="wishlist.has(related._id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
               </button>
               <div class="product-card__body">
-                <span class="product-card__eyebrow">{{related.category && related.category.name ? related.category.name : 'Product'}}</span>
+                <span class="product-card__eyebrow">{{related.category && related.category.name ? related.category.name : i18n.t('details.productFallback')}}</span>
                 <h3 class="product-card__title">{{ (related.title || '').split(' ').slice(0,4).join(' ') }}</h3>
                 <div class="product-card__footer">
-                  <span class="product-card__price">{{related.price}} EGP</span>
+                  <span class="product-card__price">{{related.price}} {{ i18n.t('common.currency') }}</span>
                   <span class="product-card__rating"><i class="fa-solid fa-star"></i> {{related.ratingsAverage}}</span>
                 </div>
                 <button class="btn-main product-card__cta" (click)="$event.stopPropagation(); getCart(related._id)">
-                  Add to cart
+                  {{ i18n.t('common.addToCart') }}
                 </button>
               </div>
             </div>
