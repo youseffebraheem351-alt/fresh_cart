@@ -29,7 +29,7 @@
                 {{item.product.title}}
               </h2>
               <p class="font-display font-semibold mt-1" style="color: var(--color-primary);">
-                {{item.price | currency:'EGP':'symbol':'1.0-0'}}
+                {{item.price}} {{ i18n.t('common.currency') }}
               </p>
               <button
                 (click)="removeitem(item.product._id)"
@@ -71,12 +71,12 @@
           @if (discount > 0) {
             <div class="order-summary__row" style="color: var(--color-primary);">
               <span>{{ i18n.t('cart.discount') }}</span>
-              <span>-{{ discount | currency:'EGP':'symbol':'1.0-0' }}</span>
+              <span>-{{ discount }} {{ i18n.t('common.currency') }}</span>
             </div>
           }
           <div class="order-summary__total">
             <span>{{ i18n.t('cart.total') }}</span>
-            <span>{{ payable | currency:'EGP':'symbol':'1.0-0' }}</span>
+            <span>{{ payable }} {{ i18n.t('common.currency') }}</span>
           </div>
         </div>
 

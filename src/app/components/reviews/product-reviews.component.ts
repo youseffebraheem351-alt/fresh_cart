@@ -45,7 +45,7 @@ import { TranslationService } from '../../core/i18n/translation.service';
             <div class="border-t pt-3" style="border-color: var(--color-border);">
               <div class="flex items-center justify-between gap-3 flex-wrap">
                 <div class="flex items-center gap-2">
-                  <strong class="text-sm" style="color: var(--color-text);">{{ review.user?.name || i18n.t('reviews.anonymous') }}</strong>
+                  <strong dir="auto" class="text-sm" style="color: var(--color-text);">{{ review.user?.name || i18n.t('reviews.anonymous') }}</strong>
                   @if (review.user?._id === auth.userId) {
                     <span class="text-[10px] rounded-full px-2 py-0.5 font-semibold" style="background: var(--color-primary-soft); color: var(--color-primary);">{{ i18n.t('reviews.yours') }}</span>
                   }
@@ -75,7 +75,7 @@ import { TranslationService } from '../../core/i18n/translation.service';
                   </div>
                 </div>
               } @else {
-                <p class="text-sm mt-1.5" style="color: var(--color-text-muted);">{{ review.review }}</p>
+                <p dir="auto" class="text-sm mt-1.5" style="color: var(--color-text-muted);">{{ review.review }}</p>
                 @if (review.user?._id === auth.userId) {
                   <div class="flex gap-3 mt-2">
                     <button type="button" class="text-xs font-medium hover:underline" style="color: var(--color-primary);" (click)="startEdit(review)">
