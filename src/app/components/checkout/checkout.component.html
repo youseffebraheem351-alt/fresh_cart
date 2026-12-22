@@ -33,6 +33,32 @@
 
       <form [formGroup]="shipingaddress" (ngSubmit)="payorder()" class="space-y-5">
 
+      <!-- Saved addresses -->
+      <div>
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <span class="block text-sm font-medium" style="color: var(--color-text);">{{ i18n.t('addresses.saved') }}</span>
+          <a routerLink="/profile" class="text-xs font-medium hover:underline" style="color: var(--color-primary);">{{ i18n.t('addresses.manage') }}</a>
+        </div>
+
+        @if (addressesLoading) {
+          <p class="text-xs" style="color: var(--color-text-muted);"><i class="fa-solid fa-spinner fa-spin me-1"></i>{{ i18n.t('common.loading') }}</p>
+        } @else if (!addresses.length) {
+          <p class="text-xs" style="color: var(--color-text-muted);">{{ i18n.t('addresses.none') }}</p>
+        } @else {
+          <div class="grid sm:grid-cols-2 gap-2">
+            @for (address of addresses; track address._id) {
+              <button type="button" (click)="useAddress(address._id)" class="text-start p-3 rounded-xl border transition"
+                [style.border-color]="selectedAddressId === address._id ? 'var(--color-primary)' : 'var(--color-border)'"
+                [style.background]="selectedAddressId === address._id ? 'var(--color-primary-soft)' : 'transparent'">
+                <strong class="block text-sm" style="color: var(--color-text);">{{ address.name }}</strong>
+                <span class="block text-xs mt-0.5" style="color: var(--color-text-muted);">{{ address.details }} — {{ address.city }}</span>
+                <span class="block text-xs" style="color: var(--color-text-muted);">{{ address.phone }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
       <!-- Details -->
       <div>
         <label for="details" class="block text-sm font-medium mb-1.5" style="color: var(--color-text);">{{ i18n.t('checkout.deliveryDetails') }}</label>
@@ -121,6 +147,25 @@
         }
       </div>
 
+      <!-- Payment method -->
+      <div>
+        <span class="block text-sm font-medium mb-2" style="color: var(--color-text);">{{ i18n.t('payment.method') }}</span>
+        <div class="grid sm:grid-cols-2 gap-2">
+          <button type="button" (click)="setPaymentMethod('card')" class="text-start p-3 rounded-xl border transition"
+            [style.border-color]="paymentMethod === 'card' ? 'var(--color-primary)' : 'var(--color-border)'"
+            [style.background]="paymentMethod === 'card' ? 'var(--color-primary-soft)' : 'transparent'">
+            <strong class="block text-sm" style="color: var(--color-text);"><i class="fa-solid fa-credit-card me-1"></i>{{ i18n.t('payment.card') }}</strong>
+            <span class="block text-xs mt-0.5" style="color: var(--color-text-muted);">{{ i18n.t('payment.cardNote') }}</span>
+          </button>
+          <button type="button" (click)="setPaymentMethod('cash')" class="text-start p-3 rounded-xl border transition"
+            [style.border-color]="paymentMethod === 'cash' ? 'var(--color-primary)' : 'var(--color-border)'"
+            [style.background]="paymentMethod === 'cash' ? 'var(--color-primary-soft)' : 'transparent'">
+            <strong class="block text-sm" style="color: var(--color-text);"><i class="fa-solid fa-money-bill-wave me-1"></i>{{ i18n.t('payment.cash') }}</strong>
+            <span class="block text-xs mt-0.5" style="color: var(--color-text-muted);">{{ i18n.t('payment.cashNote') }}</span>
+          </button>
+        </div>
+      </div>
+
       <div class="flex items-center justify-center pt-1">
         <span class="security-badge"><i class="fa-solid fa-lock"></i> {{ i18n.t('checkout.secureNote') }}</span>
       </div>
@@ -129,8 +174,10 @@
       <button
         class="btn-main w-full !py-3"
         type="submit"
-        [disabled]="shipingaddress.invalid || cartLoading">
-        <i class="fa-solid fa-credit-card"></i> {{ i18n.t('checkout.continueToPayment') }}
+        [disabled]="shipingaddress.invalid || cartLoading || placing">
+        @if (placing) { <i class="fa-solid fa-spinner fa-spin me-1"></i> }
+        @else { <i class="fa-solid fa-credit-card"></i> }
+        {{ paymentMethod === 'cash' ? i18n.t('payment.placeOrder') : i18n.t('payment.payNow') }}
       </button>
 
     </form>

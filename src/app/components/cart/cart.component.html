@@ -5,7 +5,13 @@
     <h1 class="section-title text-3xl mt-1">{{ i18n.t('cart.title') }}</h1>
   </div>
 
-  @if (cartData) {
+  @if (cartLoading) {
+    <div class="surface-card p-6 text-sm" style="color: var(--color-text-muted);">
+      <i class="fa-solid fa-spinner fa-spin me-2"></i> {{ i18n.t('common.loading') }}
+    </div>
+  }
+
+  @if (!cartLoading && cartData) {
     @if (cartData.products.length) {
       <div class="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
       <div class="surface-card p-2 sm:p-4">
@@ -23,7 +29,7 @@
                 {{item.product.title}}
               </h2>
               <p class="font-display font-semibold mt-1" style="color: var(--color-primary);">
-                {{item.price | currency:'GBP'}}
+                {{item.price | currency:'EGP':'symbol':'1.0-0'}}
               </p>
               <button
                 (click)="removeitem(item.product._id)"
@@ -47,26 +53,59 @@
             </div>
           </div>
         }
-      </div>
 
-      <div class="order-summary mt-0">
-        <div class="order-summary__row">
-          <span>{{ i18n.t('cart.items') }}</span>
-          <span>{{cartData.products.length}}</span>
-        </div>
-        <div class="order-summary__total">
-          <span>{{ i18n.t('cart.total') }}</span>
-          <span>{{cartData.totalCartPrice | currency:'GBP'}}</span>
+        <div class="flex justify-between items-center gap-3 px-2 pt-3 mt-2 border-t" style="border-color: var(--color-border);">
+          <button type="button" (click)="clearCart()" class="text-xs font-medium hover:underline" style="color: var(--color-error);">
+            <i class="fa-regular fa-trash-can me-1"></i>{{ i18n.t('cart.clear') }}
+          </button>
+          <a routerLink="/product" class="text-xs font-medium hover:underline" style="color: var(--color-primary);">{{ i18n.t('cart.startShopping') }}</a>
         </div>
       </div>
-      </div>
 
-      <div class="flex justify-end mt-5">
+      <div>
+        <div class="order-summary mt-0">
+          <div class="order-summary__row">
+            <span>{{ i18n.t('cart.items') }}</span>
+            <span>{{cartData.products.length}}</span>
+          </div>
+          @if (discount > 0) {
+            <div class="order-summary__row" style="color: var(--color-primary);">
+              <span>{{ i18n.t('cart.discount') }}</span>
+              <span>-{{ discount | currency:'EGP':'symbol':'1.0-0' }}</span>
+            </div>
+          }
+          <div class="order-summary__total">
+            <span>{{ i18n.t('cart.total') }}</span>
+            <span>{{ payable | currency:'EGP':'symbol':'1.0-0' }}</span>
+          </div>
+        </div>
+
+        <div class="surface-card p-4 mt-4">
+          <p class="text-xs font-semibold uppercase tracking-wide mb-2" style="color: var(--color-text-muted);">{{ i18n.t('cart.couponTitle') }}</p>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              [(ngModel)]="couponName"
+              [placeholder]="i18n.t('cart.couponPlaceholder')"
+              class="form-control flex-1 p-2.5 text-sm" />
+            <button type="button" class="btn-secondary !py-2 !px-4 !text-xs" [disabled]="couponBusy" (click)="applyCoupon()">
+              @if (couponBusy) { <i class="fa-solid fa-spinner fa-spin me-1"></i> }
+              {{ i18n.t('cart.applyCoupon') }}
+            </button>
+          </div>
+          @if (couponApplied) {
+            <p class="text-xs mt-2" style="color: var(--color-primary);">
+              <i class="fa-solid fa-circle-check me-1"></i>{{ i18n.t('cart.couponApplied') }}
+            </p>
+          }
+        </div>
+
         <button
           [routerLink]="['/checkout' ,cartData._id]"
-          class="btn-main px-8 !py-3">
+          class="btn-main w-full mt-4 px-8 !py-3">
           {{ i18n.t('cart.checkout') }} <i class="fa-solid fa-arrow-right ms-1"></i>
         </button>
+      </div>
       </div>
     } @else {
       <div class="empty-state surface-card">

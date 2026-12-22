@@ -18,6 +18,8 @@ import { adminGuard } from './core/guards/admin.guard';
 import { MyOrdersComponent } from './components/my-orders/my-orders.component';
 import { OrderDetailsComponent } from './components/order-details/order-details.component';
 import { ProfileComponent } from './components/profile/profile.component';
+import { WishlistComponent } from './components/wishlist/wishlist.component';
+import { ForgotPasswordComponent } from './components/forgot-password/forgot-password.component';
 
 
 // The shop comes first so opening the site shows it; the auth pages are matched after it.
@@ -39,11 +41,15 @@ export const routes: Routes = [
     {path:"profile" , component:ProfileComponent, title:"Profile", canActivate:[authGuard]},
     {path:"my-orders" , component:MyOrdersComponent, title:"My Orders", canActivate:[authGuard]},
     {path:"my-orders/:id" , component:OrderDetailsComponent, title:"Order details", canActivate:[authGuard]},
+    {path:"wishlist" , component:WishlistComponent, title:"Wishlist", canActivate:[authGuard]},
+    // The payment provider returns the shopper here after a card payment.
+    {path:"allorders" , redirectTo:"my-orders", pathMatch:'full'},
   ]},
   {path:"" , component:AuthComponent , children:[
     {path:'' , redirectTo:"login" , pathMatch:'full'},
     {path:"login" , component:LoginComponent , title:"login"},
     {path:"Register" , component:RegisterComponent , title:"Register"},
+    {path:"forgot-password" , component:ForgotPasswordComponent , title:"Forgot password"},
   ]},
   {path: 'admin', component: AdminComponent, canActivate: [authGuard, adminGuard], title: 'Admin'},
   {path:"**" , component:NotfoundComponent ,title:'ERROR 404'}

@@ -6,7 +6,7 @@
 
   @if (loading) {
     <div class="surface-card p-6 text-sm" style="color: var(--color-text-muted);">
-      <i class="fa-solid fa-spinner fa-spin ms-2"></i> {{ i18n.t('profile.loading') }}
+      <i class="fa-solid fa-spinner fa-spin me-2"></i> {{ i18n.t('profile.loading') }}
     </div>
   }
 
@@ -58,12 +58,146 @@
             </div>
             <div>
               <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('profile.total') }}</p>
-              <strong style="color: var(--color-primary);">{{ lastOrder.totalOrderPrice ?? 0 }} EGP</strong>
+              <strong style="color: var(--color-primary);">{{ lastOrder.totalOrderPrice ?? 0 }} {{ i18n.t('common.currency') }}</strong>
             </div>
-            <a [routerLink]="['/my-orders', lastOrder._id]" class="btn-primary inline-flex mt-2">{{ i18n.t('profile.viewOrder') }}</a>
+            <a [routerLink]="['/my-orders', lastOrder._id]" class="btn-secondary inline-flex mt-2">{{ i18n.t('profile.viewOrder') }}</a>
           </div>
         }
       </div>
+    </div>
+
+    <!-- Account details -->
+    <div class="surface-card p-5 sm:p-6 mt-5">
+      <h2 class="section-title text-xl mb-4">{{ i18n.t('account.detailsTitle') }}</h2>
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1.5" for="acc-name" style="color: var(--color-text);">{{ i18n.t('auth.name') }}</label>
+          <input id="acc-name" type="text" formControlName="name" class="form-control w-full p-2.5 text-sm" />
+          @if (profileForm.get('name')?.touched && profileForm.get('name')?.invalid) {
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">{{ i18n.t('auth.nameMin') }}</p>
+          }
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5" for="acc-email" style="color: var(--color-text);">{{ i18n.t('auth.email') }}</label>
+          <input id="acc-email" type="email" formControlName="email" class="form-control w-full p-2.5 text-sm" />
+          @if (profileForm.get('email')?.touched && profileForm.get('email')?.invalid) {
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">{{ i18n.t('auth.emailInvalid') }}</p>
+          }
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5" for="acc-phone" style="color: var(--color-text);">{{ i18n.t('auth.phone') }}</label>
+          <input id="acc-phone" type="tel" formControlName="phone" class="form-control w-full p-2.5 text-sm" />
+          @if (profileForm.get('phone')?.touched && profileForm.get('phone')?.invalid) {
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">{{ i18n.t('auth.phoneEgyptian') }}</p>
+          }
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="btn-main !py-2.5 !px-6 !text-sm" [disabled]="profileBusy">
+            @if (profileBusy) { <i class="fa-solid fa-spinner fa-spin me-1"></i> }
+            {{ i18n.t('account.save') }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Password -->
+    <div class="surface-card p-5 sm:p-6 mt-5">
+      <h2 class="section-title text-xl mb-4">{{ i18n.t('account.passwordTitle') }}</h2>
+      <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="grid sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1.5" for="pw-current" style="color: var(--color-text);">{{ i18n.t('account.currentPassword') }}</label>
+          <input id="pw-current" type="password" formControlName="currentPassword" class="form-control w-full p-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5" for="pw-new" style="color: var(--color-text);">{{ i18n.t('account.newPassword') }}</label>
+          <input id="pw-new" type="password" formControlName="password" class="form-control w-full p-2.5 text-sm" />
+          @if (passwordForm.get('password')?.touched && passwordForm.get('password')?.invalid) {
+            <p class="text-xs mt-1.5" style="color: var(--color-error);">{{ i18n.t('auth.passwordMin') }}</p>
+          }
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5" for="pw-confirm" style="color: var(--color-text);">{{ i18n.t('auth.confirmPassword') }}</label>
+          <input id="pw-confirm" type="password" formControlName="rePassword" class="form-control w-full p-2.5 text-sm" />
+        </div>
+        <div class="sm:col-span-3">
+          <button type="submit" class="btn-secondary !py-2.5 !px-6 !text-sm" [disabled]="passwordBusy">
+            @if (passwordBusy) { <i class="fa-solid fa-spinner fa-spin me-1"></i> }
+            {{ i18n.t('account.changePassword') }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Addresses -->
+    <div class="surface-card p-5 sm:p-6 mt-5">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <h2 class="section-title text-xl">{{ i18n.t('addresses.title') }}</h2>
+        <span class="text-xs" style="color: var(--color-text-muted);">{{ i18n.t('addresses.count', { count: addresses.length }) }}</span>
+      </div>
+
+      @if (addressesLoading) {
+        <p class="text-sm" style="color: var(--color-text-muted);"><i class="fa-solid fa-spinner fa-spin me-2"></i>{{ i18n.t('common.loading') }}</p>
+      } @else if (!addresses.length) {
+        <div class="empty-state">
+          <i class="fa-solid fa-location-dot"></i>
+          <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('addresses.none') }}</p>
+        </div>
+      } @else {
+        <div class="grid sm:grid-cols-2 gap-3">
+          @for (address of addresses; track address._id) {
+            <div class="p-3 rounded-xl border" style="border-color: var(--color-border);">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <strong class="block text-sm" style="color: var(--color-text);">{{ address.name }}</strong>
+                  <p class="text-xs mt-0.5" style="color: var(--color-text-muted);">{{ address.details }} — {{ address.city }}</p>
+                  <p class="text-xs" style="color: var(--color-text-muted);">{{ address.phone }}</p>
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  <button type="button" class="btn-icon" (click)="viewAddress(address._id)" [attr.aria-label]="i18n.t('addresses.view')"><i class="fa-solid fa-eye"></i></button>
+                  <button type="button" class="btn-icon" (click)="removeAddress(address._id)" [attr.aria-label]="i18n.t('addresses.delete')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      @if (viewingAddress) {
+        <div class="mt-3 p-3 rounded-xl" style="background: var(--color-surface-alt);">
+          <p class="text-xs font-semibold mb-1" style="color: var(--color-text);">{{ i18n.t('addresses.viewing') }}</p>
+          <p class="text-xs" style="color: var(--color-text-muted);">
+            {{ viewingAddress.name }} — {{ viewingAddress.details }} — {{ viewingAddress.city }} — {{ viewingAddress.phone }}
+          </p>
+        </div>
+      }
+
+      <form [formGroup]="addressForm" (ngSubmit)="addAddress()" class="grid sm:grid-cols-2 gap-3 mt-5 border-t pt-4" style="border-color: var(--color-border);">
+        <div class="sm:col-span-2">
+          <p class="text-xs font-semibold uppercase tracking-wide" style="color: var(--color-text-muted);">{{ i18n.t('addresses.add') }}</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5" for="ad-name" style="color: var(--color-text);">{{ i18n.t('addresses.label') }}</label>
+          <input id="ad-name" type="text" formControlName="name" class="form-control w-full p-2.5 text-sm" [placeholder]="i18n.t('addresses.labelPlaceholder')" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5" for="ad-city" style="color: var(--color-text);">{{ i18n.t('checkout.city') }}</label>
+          <input id="ad-city" type="text" formControlName="city" class="form-control w-full p-2.5 text-sm" [placeholder]="i18n.t('checkout.cityPlaceholder')" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1.5" for="ad-details" style="color: var(--color-text);">{{ i18n.t('checkout.deliveryDetails') }}</label>
+          <input id="ad-details" type="text" formControlName="details" class="form-control w-full p-2.5 text-sm" [placeholder]="i18n.t('checkout.deliveryPlaceholder')" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1.5" for="ad-phone" style="color: var(--color-text);">{{ i18n.t('checkout.phone') }}</label>
+          <input id="ad-phone" type="tel" formControlName="phone" class="form-control w-full p-2.5 text-sm" placeholder="01xxxxxxxxx" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="btn-main !py-2.5 !px-6 !text-sm" [disabled]="addressBusy">
+            @if (addressBusy) { <i class="fa-solid fa-spinner fa-spin me-1"></i> }
+            {{ i18n.t('addresses.save') }}
+          </button>
+        </div>
+      </form>
     </div>
   }
 </section>

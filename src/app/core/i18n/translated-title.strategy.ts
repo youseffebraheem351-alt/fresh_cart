@@ -19,6 +19,8 @@ const ROUTE_TITLE_KEYS: Record<string, TranslationKey> = {
   login: 'title.login',
   register: 'title.register',
   admin: 'title.admin',
+  wishlist: 'title.wishlist',
+  'forgot password': 'title.forgot',
   'error 404': 'title.notFound',
 };
 

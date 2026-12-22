@@ -1,20 +1,24 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../core/environment/environment';
-import { Observable } from 'rxjs/internal/Observable';
-import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
 })
 export class BrandService {
-constructor(private _HttpClient:HttpClient){}
+  private readonly api = `${environment.baseUrl}/api/v1`;
 
-getAllBrands():Observable<any>{
-  return this._HttpClient.get(environment.baseUrl + '/api/v1/brands')
-}
+  constructor(private _HttpClient: HttpClient) { }
 
-getBrandsId(id:string):Observable<any>{
-  return this._HttpClient.get(environment.baseUrl + '/api/v1/brands/'+id)
-}
-    
+  getAllBrands(page?: number, limit?: number): Observable<any> {
+    let params = new HttpParams();
+    if (page) params = params.set('page', page);
+    if (limit) params = params.set('limit', limit);
+    return this._HttpClient.get(`${this.api}/brands`, { params });
+  }
+
+  getBrandsId(id: string): Observable<any> {
+    return this._HttpClient.get(`${this.api}/brands/${id}`);
+  }
 }

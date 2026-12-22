@@ -6,12 +6,13 @@ import { CarouselModule, OwlOptions } from 'ngx-owl-carousel-o';
 import { CartService } from '../../core/servies4/cart.service';
 import { WishlistService } from '../../core/services/wishlist.service';
 import { ProductService } from '../../servies6/product.service';
+import { ProductReviewsComponent } from '../reviews/product-reviews.component';
 
 import { TranslationService } from '../../core/i18n/translation.service';
 @Component({
   selector: 'app-prouductdetails',
   standalone: true,
-  imports: [CarouselModule, RouterLink],
+  imports: [CarouselModule, RouterLink, ProductReviewsComponent],
   templateUrl: './prouductdetails.component.html',
   styleUrl: './prouductdetails.component.css'
 })

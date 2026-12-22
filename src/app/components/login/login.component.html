@@ -39,6 +39,10 @@
       }
     </div>
 
+    <p class="text-end">
+      <a routerLink="/forgot-password" class="text-xs font-medium hover:underline" style="color: var(--color-primary);">{{ i18n.t('forgot.title') }}</a>
+    </p>
+
     <button [disabled]="loginUser.invalid" type="submit" class="btn-main auth-submit w-28 ms-auto !py-2">
       {{ i18n.t('auth.login') }}
       @if (loading) {<i class="fa-solid fa-spinner fa-spin ms-2"></i>}

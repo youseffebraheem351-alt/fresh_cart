@@ -1,7 +1,7 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AdminService } from '../../core/services/admin.service';
+import { OrdersService } from '../../core/services/orders.service';
 import { AuthService } from '../../core/services/auth.service';
 
 import { TranslationService } from '../../core/i18n/translation.service';
@@ -19,22 +19,23 @@ export class MyOrdersComponent implements OnInit {
   loading = true;
 
   constructor(
-    private adminApi: AdminService,
+    private ordersApi: OrdersService,
     public auth: AuthService
   ) {}
 
   ngOnInit(): void {
-    this.adminApi.getOrders().subscribe({
+    this.auth.saveduser();
+    const userId = this.auth.userId;
+    if (!userId) {
+      this.loading = false;
+      return;
+    }
+
+    // The user's own orders, straight from the per-user endpoint.
+    this.ordersApi.getUserOrders(userId).subscribe({
       next: (res) => {
-        const payload = res?.data ?? res?.orders ?? res ?? [];
-        const list = Array.isArray(payload) ? payload : (Array.isArray(payload?.data) ? payload.data : []);
-
-        this.orders = list.filter((order: any) => {
-          const userId = order?.user?._id ?? order?.user ?? order?.userId;
-          const currentUserId = this.auth.decodeduser?._id ?? this.auth.decodeduser?.id;
-          return !currentUserId || !userId || userId === currentUserId;
-        });
-
+        const list = Array.isArray(res) ? res : (res?.data ?? []);
+        this.orders = list;
         this.loading = false;
       },
       error: () => {
@@ -42,5 +43,9 @@ export class MyOrdersComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  items(order: any): any[] {
+    return order?.cartItems ?? order?.products ?? [];
   }
 }

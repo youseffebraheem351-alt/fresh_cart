@@ -3,10 +3,11 @@
   <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
     <div>
       <span class="section-eyebrow">{{ i18n.t('products.eyebrow') }}</span>
-      <h1 class="section-title text-3xl mt-1">{{ i18n.t('products.title') }}</h1>
+      <h1 class="section-title text-3xl mt-1">{{ filterLabel || i18n.t('products.title') }}</h1>
+      <p class="text-sm mt-1" style="color: var(--color-text-muted);">{{ i18n.t('products.results', { count: totalResults }) }}</p>
     </div>
     <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-      <div class="relative w-full sm:w-80">
+      <div class="relative w-full sm:w-64">
         <i class="fa-solid fa-magnifying-glass absolute start-3.5 top-1/2 -translate-y-1/2 text-sm" style="color: var(--color-text-muted);"></i>
         <input
           [(ngModel)]="searchinput"
@@ -24,14 +25,36 @@
     </div>
   </div>
 
-  @if ((productData | search:searchinput).length === 0) {
+  <div class="surface-card p-3 sm:p-4 mb-6 flex flex-wrap items-end gap-3">
+    <div>
+      <label class="block text-xs font-medium mb-1" for="min-price" style="color: var(--color-text-muted);">{{ i18n.t('products.minPrice') }}</label>
+      <input id="min-price" type="number" min="0" [(ngModel)]="minPrice" class="form-control w-28 p-2 text-sm" placeholder="0" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium mb-1" for="max-price" style="color: var(--color-text-muted);">{{ i18n.t('products.maxPrice') }}</label>
+      <input id="max-price" type="number" min="0" [(ngModel)]="maxPrice" class="form-control w-28 p-2 text-sm" placeholder="5000" />
+    </div>
+    <button type="button" class="btn-secondary !py-2 !px-4 !text-xs" (click)="applyPrice()">{{ i18n.t('products.applyFilter') }}</button>
+    @if (hasFilters) {
+      <button type="button" class="text-xs font-medium hover:underline ms-1" style="color: var(--color-error);" (click)="clearFilters()">{{ i18n.t('products.clearFilters') }}</button>
+    }
+    <span class="text-xs ms-auto" style="color: var(--color-text-muted);">{{ i18n.t('products.searchHint') }}</span>
+  </div>
+
+  @if (loading) {
+    <div class="surface-card p-6 text-sm" style="color: var(--color-text-muted);">
+      <i class="fa-solid fa-spinner fa-spin me-2"></i>{{ i18n.t('common.loading') }}
+    </div>
+  }
+
+  @if (!loading && (productData | search:searchinput).length === 0) {
     <div class="empty-state surface-card">
       <i class="fa-solid fa-magnifying-glass"></i>
       <h2 class="section-title text-xl">{{ i18n.t('products.emptyTitle') }}</h2>
       <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('products.emptyBody') }}</p>
     </div>
-  } @else {
-  <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5">
+  } @else if (!loading) {
+  <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
     @for (product of (productData | search:searchinput); track product._id) {
 
       <div class="product-card">
@@ -45,7 +68,7 @@
 
         <div class="product-card__body">
           <span class="product-card__eyebrow">
-            {{product.category.name.toUpperCase() || ''}}
+            {{ (product.category?.name || '').toUpperCase() }}
           </span>
 
           <h3 class="product-card__title" [routerLink]="['/Prouductdetails', product._id]" style="cursor: pointer;">
@@ -66,5 +89,18 @@
       </div>
     }
   </div>
+
+  @if (totalPages > 1) {
+    <div class="flex items-center justify-center gap-2 mt-8">
+      <button type="button" class="btn-secondary !py-1.5 !px-3 !text-xs" [disabled]="page === 1" (click)="goToPage(page - 1)">{{ i18n.t('common.previous') }}</button>
+      @for (item of visiblePages; track item) {
+        <button type="button" class="!py-1.5 !px-3 !text-xs rounded-lg border"
+          [class.btn-main]="item === page"
+          [class.btn-secondary]="item !== page"
+          (click)="goToPage(item)">{{ item }}</button>
+      }
+      <button type="button" class="btn-secondary !py-1.5 !px-3 !text-xs" [disabled]="page === totalPages" (click)="goToPage(page + 1)">{{ i18n.t('common.next') }}</button>
+    </div>
+  }
   }
 </section>

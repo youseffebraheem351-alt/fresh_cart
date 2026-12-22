@@ -28,7 +28,7 @@ export class LoginComponent implements OnInit , OnDestroy{
   loginUser:FormGroup= new FormGroup({
     
     email:new FormControl(null , [Validators.required , Validators.email]),
-    password:new FormControl(null , [Validators.required , Validators.pattern(/^\w{6}$/)]),
+    password:new FormControl(null , [Validators.required , Validators.minLength(6)]),
     
   }  )
   
@@ -48,10 +48,7 @@ login(){
           this._AuthService.saveSession(res.token, res.user)
   
           
-         this.intervalid = setInterval(()=>{
           this._Router.navigate(['/home'])
-
-          }, 2000)
   
           
   
@@ -66,7 +63,6 @@ login(){
     
   }
   ngOnDestroy(): void {
-    clearInterval(this.intervalid)
     this.loginsub?.unsubscribe()
   }
   

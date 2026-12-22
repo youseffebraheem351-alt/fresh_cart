@@ -44,11 +44,27 @@
           </div>
           <div>
             <p class="text-xs uppercase tracking-wide mb-1">{{ i18n.t('orders.payment') }}</p>
-            <strong style="color: var(--color-text);">{{ order.paymentMethodType || i18n.t('orders.cash') }}</strong>
+            <strong style="color: var(--color-text);">{{ order.paymentMethodType === 'card' ? i18n.t('payment.card') : i18n.t('payment.cash') }}</strong>
           </div>
           <div>
             <p class="text-xs uppercase tracking-wide mb-1">{{ i18n.t('orders.total') }}</p>
-            <strong style="color: var(--color-primary);">{{ order.totalOrderPrice ?? 0 }} EGP</strong>
+            <strong style="color: var(--color-primary);">{{ order.totalOrderPrice ?? 0 }} {{ i18n.t('common.currency') }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card p-4 sm:p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <p class="text-xs uppercase tracking-wide mb-1" style="color: var(--color-text-muted);">{{ i18n.t('orders.shippingAddress') }}</p>
+            <strong class="block" style="color: var(--color-text);">{{ order.shippingAddress?.details }}</strong>
+            <span style="color: var(--color-text-muted);">{{ order.shippingAddress?.city }}</span>
+            <span class="block" style="color: var(--color-text-muted);">{{ order.shippingAddress?.phone }}</span>
+          </div>
+          <div>
+            <p class="text-xs uppercase tracking-wide mb-1" style="color: var(--color-text-muted);">{{ i18n.t('orders.deliveryStatus') }}</p>
+            <strong style="color: var(--color-text);">{{ order.isDelivered ? i18n.t('orders.delivered') : i18n.t('orders.notDelivered') }}</strong>
+            <span class="block" style="color: var(--color-text-muted);">{{ order.isPaid ? i18n.t('orders.paid') : i18n.t('orders.pending') }}</span>
           </div>
         </div>
       </div>
@@ -56,13 +72,13 @@
       <div class="surface-card p-4 sm:p-5">
         <h3 class="section-title text-xl mb-4">{{ i18n.t('orderDetails.products') }}</h3>
         <div class="space-y-3">
-          @for (item of order.products; track item._id) {
+          @for (item of items(); track item._id) {
             <div class="flex items-center justify-between gap-3 border-t pt-3" style="border-color: var(--color-border);">
               <div class="min-w-0">
                 <p class="font-medium text-sm" style="color: var(--color-text);">{{ item.product?.title || i18n.t('orders.product') }}</p>
                 <small style="color: var(--color-text-muted);">{{ i18n.t('orders.qty') }}: {{ item.count }}</small>
               </div>
-              <strong style="color: var(--color-text);">{{ item.price }} EGP</strong>
+              <strong style="color: var(--color-text);">{{ item.price }} {{ i18n.t('common.currency') }}</strong>
             </div>
           }
         </div>

@@ -24,9 +24,9 @@ export class RegisterComponent implements OnDestroy{
 registerform:FormGroup= new FormGroup({
   name:new FormControl(null, [Validators.required , Validators.minLength(3) , Validators.maxLength(15)]),
   email:new FormControl(null , [Validators.required , Validators.email]),
-  password:new FormControl(null , [Validators.required , Validators.pattern(/^\w{6}$/)]),
+  password:new FormControl(null , [Validators.required , Validators.minLength(6)]),
   rePassword:new FormControl(null),
-  phone:new FormControl(null , [Validators.required , Validators.pattern(/^01[0,1 , 2 , 5][0-9]{8}$/)] )
+  phone:new FormControl(null , [Validators.required , Validators.pattern(/^01[0,1,2,5][0-9]{8}$/)] )
 } ,this.confirmpassword )
 
 
@@ -52,8 +52,13 @@ registeruser(){
         this.resmessage = this.i18n.api(res.message);
         this.loading=false
 
-        
-        this._Router.navigate(['/login'])
+        // Signing up already returns a token, so the new shopper starts signed in.
+        if (res?.token) {
+          this._AuthService.saveSession(res.token, res.user);
+          this._Router.navigate(['/home']);
+        } else {
+          this._Router.navigate(['/login']);
+        }
 
         
 

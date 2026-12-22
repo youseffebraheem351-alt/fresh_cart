@@ -1,7 +1,7 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AdminService } from '../../core/services/admin.service';
+import { OrdersService } from '../../core/services/orders.service';
 import { AuthService } from '../../core/services/auth.service';
 
 import { TranslationService } from '../../core/i18n/translation.service';
@@ -20,25 +20,23 @@ export class OrderDetailsComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private adminApi: AdminService,
+    private ordersApi: OrdersService,
     public auth: AuthService
   ) {}
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
+    this.auth.saveduser();
+    const userId = this.auth.userId;
+    if (!userId || !id) {
+      this.loading = false;
+      return;
+    }
 
-    this.adminApi.getOrders().subscribe({
+    this.ordersApi.getUserOrders(userId).subscribe({
       next: (res) => {
-        const payload = res?.data ?? res?.orders ?? res ?? [];
-        const list = Array.isArray(payload) ? payload : (Array.isArray(payload?.data) ? payload.data : []);
-
-        const currentUserId = this.auth.decodeduser?._id ?? this.auth.decodeduser?.id;
-        const found = list.find((item: any) => {
-          const userId = item?.user?._id ?? item?.user ?? item?.userId;
-          return (item._id === id || item.id === id) && (!currentUserId || !userId || userId === currentUserId);
-        });
-
-        this.order = found ?? null;
+        const list = Array.isArray(res) ? res : (res?.data ?? []);
+        this.order = list.find((item: any) => item._id === id || item.id === id) ?? null;
         this.loading = false;
       },
       error: () => {
@@ -46,5 +44,9 @@ export class OrderDetailsComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  items(): any[] {
+    return this.order?.cartItems ?? this.order?.products ?? [];
   }
 }

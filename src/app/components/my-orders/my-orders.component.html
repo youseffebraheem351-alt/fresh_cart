@@ -6,7 +6,7 @@
 
   @if (loading) {
     <div class="surface-card p-6 text-sm" style="color: var(--color-text-muted);">
-      <i class="fa-solid fa-spinner fa-spin ms-2"></i> {{ i18n.t('orders.loading') }}
+      <i class="fa-solid fa-spinner fa-spin me-2"></i> {{ i18n.t('orders.loading') }}
     </div>
   }
 
@@ -27,13 +27,15 @@
               <p class="text-xs uppercase tracking-wide" style="color: var(--color-text-muted);">{{ i18n.t('orders.orderId') }}</p>
               <h3 class="font-semibold" style="color: var(--color-text);">#{{ order._id?.slice(-8) }}</h3>
             </div>
-            <div class="text-start sm:text-end">
-              <p class="text-xs uppercase tracking-wide" style="color: var(--color-text-muted);">{{ i18n.t('orders.status') }}</p>
+            <div class="flex flex-wrap gap-2">
               <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" [ngStyle]="{
                 'background': order.isPaid ? 'color-mix(in srgb, var(--color-primary) 15%, transparent)' : 'color-mix(in srgb, var(--color-warning) 18%, transparent)',
                 'color': order.isPaid ? 'var(--color-primary)' : 'var(--color-warning)'
               }">
                 {{ order.isPaid ? i18n.t('orders.paid') : i18n.t('orders.pending') }}
+              </span>
+              <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold" style="background: var(--color-surface-alt); color: var(--color-text-muted);">
+                {{ order.isDelivered ? i18n.t('orders.delivered') : i18n.t('orders.notDelivered') }}
               </span>
             </div>
           </div>
@@ -45,23 +47,23 @@
             </div>
             <div>
               <p class="text-xs uppercase tracking-wide mb-1">{{ i18n.t('orders.payment') }}</p>
-              <strong style="color: var(--color-text);">{{ order.paymentMethodType || i18n.t('orders.cash') }}</strong>
+              <strong style="color: var(--color-text);">{{ order.paymentMethodType === 'card' ? i18n.t('payment.card') : i18n.t('payment.cash') }}</strong>
             </div>
             <div>
               <p class="text-xs uppercase tracking-wide mb-1">{{ i18n.t('orders.total') }}</p>
-              <strong style="color: var(--color-primary);">{{ order.totalOrderPrice ?? 0 }} EGP</strong>
+              <strong style="color: var(--color-primary);">{{ order.totalOrderPrice ?? 0 }} {{ i18n.t('common.currency') }}</strong>
             </div>
           </div>
 
-          @if (order.products?.length) {
+          @if (items(order).length) {
             <div class="mt-4 space-y-2">
-              @for (item of order.products; track item._id) {
+              @for (item of items(order); track item._id) {
                 <div class="flex items-center justify-between gap-3 border-t pt-2" style="border-color: var(--color-border);">
                   <div class="min-w-0">
                     <p class="font-medium text-sm truncate" style="color: var(--color-text);">{{ item.product?.title || i18n.t('orders.product') }}</p>
                     <small style="color: var(--color-text-muted);">{{ i18n.t('orders.qty') }}: {{ item.count }}</small>
                   </div>
-                  <strong class="text-sm" style="color: var(--color-text);">{{ item.price }} EGP</strong>
+                  <strong class="text-sm" style="color: var(--color-text);">{{ item.price }} {{ i18n.t('common.currency') }}</strong>
                 </div>
               }
             </div>
