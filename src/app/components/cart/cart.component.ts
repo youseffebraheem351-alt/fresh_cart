@@ -80,11 +80,9 @@ export class CartComponent implements OnInit, OnDestroy {
         this.cartData = res?.data ?? this.cartData;
         this.toastr.success(this.i18n.api(res?.message) || this.i18n.t('cart.couponApplied'), 'FreshCart');
       },
-      error: (err) => {
+      error: () => {
         this.couponBusy = false;
         this.couponApplied = false;
-        const message = this.i18n.api(err?.error?.message) || this.i18n.t('cart.couponFailed');
-        this.toastr.error(message, 'FreshCart');
       }
     });
   }
