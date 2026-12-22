@@ -3,6 +3,7 @@
   <div class="mb-8">
     <span class="section-eyebrow">{{ i18n.t('categories.eyebrow') }}</span>
     <h1 class="section-title text-3xl mt-1">{{ i18n.t('categories.title') }}</h1>
+    <p class="text-sm mt-2" style="color: var(--color-text-muted);">{{ i18n.t('categories.intro') }}</p>
   </div>
 
   @if (loading) {
@@ -13,49 +14,26 @@
 
   <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
     @for (item of categData; track item._id) {
-      <div class="category-card" role="button" tabindex="0" (click)="toggleCategory(item)" (keyup.enter)="toggleCategory(item)">
+      <a class="category-card" [routerLink]="['/categories', item._id]">
         <img [src]="item.image" [alt]="item.name" />
         <div class="category-card__overlay"></div>
         <div class="category-card__label">
-          <h2>{{item.name}}</h2>
-          <i class="fa-solid" [class.fa-arrow-right]="openCategoryId !== item._id" [class.fa-chevron-up]="openCategoryId === item._id" [class.category-card__arrow]="openCategoryId !== item._id"></i>
+          <div class="min-w-0">
+            <h2>{{ item.name }}</h2>
+            @if (item.count !== null) {
+              <p class="text-xs mt-0.5" style="color: var(--green-200);">
+                @if (item.count === 0) {
+                  {{ i18n.t('categories.emptyBadge') }}
+                } @else {
+                  {{ i18n.t('products.results', { count: item.count }) }}
+                }
+              </p>
+            }
+          </div>
+          <i class="fa-solid fa-arrow-right category-card__arrow"></i>
         </div>
-      </div>
+      </a>
     }
   </div>
-
-  @if (openCategoryId) {
-    <div class="surface-card mt-8 p-5 sm:p-6">
-      @for (category of categData; track category._id) {
-        @if (category._id === openCategoryId) {
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div>
-              <span class="section-eyebrow">{{ i18n.t('categories.subcategoriesEyebrow') }}</span>
-              <h2 class="section-title text-2xl mt-1">{{ category.name }}</h2>
-            </div>
-            <button type="button" class="btn-secondary !py-2 !px-4 !text-xs" (click)="allCategId(category._id, category.name, category.slug)">
-              {{ i18n.t('categories.viewAll') }} <i class="fa-solid fa-arrow-right ms-1"></i>
-            </button>
-          </div>
-
-          @if (loadingSubcategories === category._id) {
-            <p class="text-sm" style="color: var(--color-text-muted);"><i class="fa-solid fa-spinner fa-spin me-2"></i>{{ i18n.t('common.loading') }}</p>
-          } @else if (!subcategories[category._id]?.length) {
-            <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('categories.noSubcategories') }}</p>
-          } @else {
-            <div class="flex flex-wrap gap-2">
-              @for (sub of subcategories[category._id]; track sub._id) {
-                <button type="button" class="px-4 py-2 rounded-full text-sm font-semibold transition hover:opacity-80"
-                  style="background: var(--color-primary-soft); color: var(--color-primary);"
-                  (click)="subcategoryId(sub._id, sub.name, category)">
-                  {{ sub.name }}
-                </button>
-              }
-            </div>
-          }
-        }
-      }
-    </div>
-  }
 
 </section>

@@ -59,6 +59,19 @@ export const EN = {
 
   'categories.eyebrow': 'Explore',
   'categories.title': 'Shop by category',
+
+  'categories.intro': 'Every department on the catalogue, with the number of products it holds. Open one to browse it, filter it and sort it.',
+  'categories.emptyBadge': 'No products yet',
+
+  'category.back': 'All departments',
+  'category.notFound': 'This department does not exist.',
+  'category.allProducts': 'All products',
+  'category.showDepartment': 'Show the whole department',
+  'category.emptyTitle': 'No products in {name} yet',
+  'category.emptyBody': 'This department is listed on the catalogue but has no products in it right now. The other departments are still open.',
+  'category.emptySubcategoryTitle': 'Nothing here yet',
+  'category.emptySubcategoryBody': 'This subcategory has no products right now. The rest of the department does.',
+  'category.otherDepartments': 'Other departments',
   'brands.eyebrow': 'Our partners',
   'brands.title': 'Shop by brand',
 
@@ -394,6 +407,19 @@ export const AR: Record<TranslationKey, string> = {
 
   'categories.eyebrow': 'استكشف',
   'categories.title': 'تسوق حسب القسم',
+
+  'categories.intro': 'كل الأقسام اللي على الكتالوج، ومعاها عدد المنتجات اللي فيها. افتح أي قسم تتفرج عليه وتفلتره وترتبه.',
+  'categories.emptyBadge': 'لسه من غير منتجات',
+
+  'category.back': 'كل الأقسام',
+  'category.notFound': 'القسم ده مش موجود.',
+  'category.allProducts': 'كل المنتجات',
+  'category.showDepartment': 'اعرض القسم كله',
+  'category.emptyTitle': 'قسم {name} لسه من غير منتجات',
+  'category.emptyBody': 'القسم ده متسجل على الكتالوج بس مفيهوش منتجات دلوقتي. باقي الأقسام شغالة عادي.',
+  'category.emptySubcategoryTitle': 'مفيش منتجات هنا لسه',
+  'category.emptySubcategoryBody': 'القسم الفرعي ده مفيهوش منتجات دلوقتي، لكن باقي القسم فيه.',
+  'category.otherDepartments': 'أقسام تانية',
   'brands.eyebrow': 'شركاؤنا',
   'brands.title': 'تسوق حسب الماركة',
 

@@ -28,6 +28,12 @@ export class CategoriesService {
     return this._HttpClient.get(`${this.api}/categories/${categoryId}/subcategories`);
   }
 
+  /** The subcategories that belong to one category (the nested route answers empty). */
+  getSubcategoriesOfCategory(categoryId: string): Observable<any> {
+    const params = new HttpParams().set('category', categoryId).set('limit', 60);
+    return this._HttpClient.get(`${this.api}/subcategories`, { params });
+  }
+
   getAllSubcategories(page?: number, limit?: number): Observable<any> {
     let params = new HttpParams();
     if (page) params = params.set('page', page);

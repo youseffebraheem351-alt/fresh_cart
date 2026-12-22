@@ -1,0 +1,132 @@
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+  <nav class="text-xs mb-4" style="color: var(--color-text-muted);">
+    <a routerLink="/categories" class="hover:underline">{{ i18n.t('category.back') }}</a>
+    @if (category) {
+      <span class="mx-1">/</span>
+      <span style="color: var(--color-text);">{{ category.name }}</span>
+    }
+  </nav>
+
+  @if (missing) {
+    <div class="empty-state surface-card">
+      <i class="fa-solid fa-folder-open"></i>
+      <h1 class="section-title text-xl">{{ i18n.t('category.notFound') }}</h1>
+      <a routerLink="/categories" class="btn-main inline-block mt-4">{{ i18n.t('category.back') }}</a>
+    </div>
+  } @else {
+
+    @if (category) {
+      <div class="surface-card p-4 sm:p-6 mb-6">
+        <div class="category-hero">
+          <img class="category-hero__image" [src]="category.image" [alt]="category.name" />
+          <div class="min-w-0">
+            <span class="section-eyebrow">{{ i18n.t('categories.eyebrow') }}</span>
+            <h1 class="section-title text-3xl mt-1">{{ category.name }}</h1>
+            <p class="text-sm mt-1" style="color: var(--color-text-muted);">{{ i18n.t('products.results', { count: total }) }}</p>
+          </div>
+        </div>
+
+        @if (subcategories.length) {
+          <div class="mt-5 pt-4" style="border-top: 1px solid var(--color-border);">
+            <span class="section-eyebrow">{{ i18n.t('categories.subcategoriesEyebrow') }}</span>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button type="button" class="subcategory-chip"
+                [class.subcategory-chip--active]="!subcategoryId"
+                (click)="pickSubcategory(null)">
+                {{ i18n.t('category.allProducts') }}
+              </button>
+              @for (sub of subcategories; track sub._id) {
+                <button type="button" class="subcategory-chip"
+                  [class.subcategory-chip--active]="subcategoryId === sub._id"
+                  [class.subcategory-chip--empty]="sub.count === 0"
+                  [disabled]="sub.count === 0"
+                  (click)="pickSubcategory(sub._id)">
+                  {{ sub.name }}
+                  <span class="subcategory-chip__count">{{ sub.count }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+      <h2 class="section-title text-xl">{{ subcategoryName || i18n.t('category.allProducts') }}</h2>
+      <select [ngModel]="sortBy" (ngModelChange)="sortBy = $event; applySort()" class="form-control w-full sm:w-56 py-2.5 text-sm">
+        <option value="featured">{{ i18n.t('products.sortFeatured') }}</option>
+        <option value="rating">{{ i18n.t('products.sortRating') }}</option>
+        <option value="price-low">{{ i18n.t('products.sortPriceLow') }}</option>
+        <option value="price-high">{{ i18n.t('products.sortPriceHigh') }}</option>
+      </select>
+    </div>
+
+    @if (loading) {
+      <div class="surface-card p-6 text-sm" style="color: var(--color-text-muted);">
+        <i class="fa-solid fa-spinner fa-spin me-2"></i>{{ i18n.t('common.loading') }}
+      </div>
+    } @else if (!products.length) {
+      <div class="empty-state surface-card">
+        <i class="fa-solid fa-basket-shopping"></i>
+        @if (subcategoryId) {
+          <h2 class="section-title text-xl">{{ i18n.t('category.emptySubcategoryTitle') }}</h2>
+          <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('category.emptySubcategoryBody') }}</p>
+          <button type="button" class="btn-main inline-block mt-4" (click)="pickSubcategory(null)">{{ i18n.t('category.showDepartment') }}</button>
+        } @else {
+          <h2 class="section-title text-xl">{{ i18n.t('category.emptyTitle', { name: category?.name || '' }) }}</h2>
+          <p class="text-sm" style="color: var(--color-text-muted);">{{ i18n.t('category.emptyBody') }}</p>
+          <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+            <a routerLink="/categories" class="btn-main inline-block">{{ i18n.t('category.otherDepartments') }}</a>
+            <a routerLink="/product" class="btn-secondary inline-block">{{ i18n.t('category.allProducts') }}</a>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+        @for (product of products; track product._id) {
+          <div class="product-card">
+            <div class="product-card__media" [routerLink]="['/Prouductdetails', product._id]">
+              <img [src]="product.imageCover" [alt]="product.title" loading="lazy" />
+            </div>
+            <button type="button" class="product-card__wishlist" (click)="toggleWishlist(product._id)" [attr.aria-label]="wishlist.has(product._id) ? i18n.t('common.removeFromWishlist') : i18n.t('common.addToWishlist')">
+              <i [class]="wishlist.has(product._id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+            </button>
+
+            <div class="product-card__body">
+              <span class="product-card__eyebrow">{{ (product.category?.name || '').toUpperCase() }}</span>
+              <h3 class="product-card__title" [routerLink]="['/Prouductdetails', product._id]" style="cursor: pointer;">
+                {{ (product.title || '').split(' ').slice(0,4).join(' ') }}
+              </h3>
+
+              <div class="product-card__footer">
+                <span class="product-card__price">{{ product.price }} {{ i18n.t('common.currency') }}</span>
+                @if (product.ratingsAverage != null) {
+                  <span class="product-card__rating"><i class="fa-solid fa-star"></i> {{ product.ratingsAverage }}</span>
+                }
+              </div>
+
+              <button class="btn-main product-card__cta" (click)="getCart(product._id)">
+                {{ i18n.t('common.addToCart') }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (totalPages > 1) {
+        <div class="flex items-center justify-center gap-2 mt-8">
+          <button type="button" class="btn-secondary !py-1.5 !px-3 !text-xs" [disabled]="page === 1" (click)="goToPage(page - 1)">{{ i18n.t('common.previous') }}</button>
+          @for (item of visiblePages; track item) {
+            <button type="button" class="!py-1.5 !px-3 !text-xs rounded-lg border"
+              [class.btn-main]="item === page"
+              [class.btn-secondary]="item !== page"
+              (click)="goToPage(item)">{{ item }}</button>
+          }
+          <button type="button" class="btn-secondary !py-1.5 !px-3 !text-xs" [disabled]="page === totalPages" (click)="goToPage(page + 1)">{{ i18n.t('common.next') }}</button>
+        </div>
+      }
+    }
+  }
+
+</section>

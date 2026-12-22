@@ -10,6 +10,7 @@ import { RegisterComponent } from './components/register/register.component';
 import { HomeComponent } from './components/home/home.component';
 import { ProductComponent } from './components/product/product.component';
 import { CategoriesComponent } from './components/categories/categories.component';
+import { CategoryDetailComponent } from './components/category-detail/category-detail.component';
 import { BrandComponent } from './components/brand/brand.component';
 import { CartComponent } from './components/cart/cart.component';
 import { ProuductdetailsComponent } from './components/prouductdetails/prouductdetails.component';
@@ -32,6 +33,7 @@ export const routes: Routes = [
     {path:"home" , component:HomeComponent , title:'home'},
     {path:"product" , component:ProductComponent , title:"product"},
     {path:"categories" , component:CategoriesComponent , title:"categories"},
+    {path:"categories/:id" , component:CategoryDetailComponent , title:"category"},
     {path:"brand" , component:BrandComponent , title:"brand"},
     // Opening a product is where an account starts, so a guest lands on the sign-up page.
     {path:"Prouductdetails/:p-id" , component:ProuductdetailsComponent, title:"details", canActivate:[authGuard], data:{redirectTo:'/Register'}},

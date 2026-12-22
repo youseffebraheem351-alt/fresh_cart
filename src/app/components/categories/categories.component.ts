@@ -1,28 +1,30 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { CategoriesService } from '../../servies6/categories.service';
+import { ProductService } from '../../servies6/product.service';
 import { Icategories } from '../../core/interface/icategories';
-import { Router } from '@angular/router';
-
 import { TranslationService } from '../../core/i18n/translation.service';
+
+/** One department plus how many products it actually holds. */
+interface CategoryRow extends Icategories {
+  count: number | null;
+}
+
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './categories.component.html',
   styleUrl: './categories.component.css'
 })
 export class CategoriesComponent implements OnInit {
   readonly i18n = inject(TranslationService);
 
-  categData: Icategories[] = [];
+  categData: CategoryRow[] = [];
   loading = true;
 
-  /** Subcategories per category, loaded the first time a category is opened. */
-  subcategories: Record<string, any[]> = {};
-  openCategoryId: string | null = null;
-  loadingSubcategories: string | null = null;
-
-  constructor(private _CategoriesService: CategoriesService, private router: Router) {}
+  constructor(private _CategoriesService: CategoriesService, private _ProductService: ProductService) {}
 
   ngOnInit(): void {
     if (typeof localStorage != 'undefined') {
@@ -35,8 +37,9 @@ export class CategoriesComponent implements OnInit {
     this.loading = true;
     this._CategoriesService.getallcategrios(1, 40).subscribe({
       next: (data) => {
-        this.categData = data?.data ?? [];
+        this.categData = (data?.data ?? []).map((item: Icategories) => ({ ...item, count: null }));
         this.loading = false;
+        this.loadCounts();
       },
       error: () => {
         this.categData = [];
@@ -45,40 +48,42 @@ export class CategoriesComponent implements OnInit {
     });
   }
 
-  /** Opens a category and lists the subcategories the API returns for it. */
-  toggleCategory(category: Icategories): void {
-    if (this.openCategoryId === category._id) {
-      this.openCategoryId = null;
-      return;
-    }
-    this.openCategoryId = category._id;
-    if (this.subcategories[category._id]) return;
-
-    this.loadingSubcategories = category._id;
-    this._CategoriesService.getSubcategoriesOnCategory(category._id).subscribe({
-      next: (res) => {
-        this.subcategories[category._id] = res?.data ?? [];
-        this.loadingSubcategories = null;
+  /**
+   * The catalogue is small, so two product pages hold all of it; counting from them
+   * tells a shopper which departments have something behind the card.
+   */
+  private loadCounts(): void {
+    this._ProductService.getallproduct({ page: 1, limit: 50 }).subscribe({
+      next: (first) => {
+        const pages = Math.min(4, first?.metadata?.numberOfPages ?? 1);
+        const rest = [];
+        for (let page = 2; page <= pages; page++) {
+          rest.push(this._ProductService.getallproduct({ page, limit: 50 }));
+        }
+        if (!rest.length) {
+          this.applyCounts(first?.data ?? []);
+          return;
+        }
+        forkJoin(rest).subscribe({
+          next: (results) => {
+            const all = [...(first?.data ?? []), ...results.flatMap((res: any) => res?.data ?? [])];
+            this.applyCounts(all);
+          },
+          error: () => this.applyCounts(first?.data ?? [])
+        });
       },
       error: () => {
-        this.subcategories[category._id] = [];
-        this.loadingSubcategories = null;
+        /* The cards still work without a count. */
       }
     });
   }
 
-  allCategId(id: string, name?: string, slug?: string): void {
-    this.router.navigate(['/product'], { queryParams: { category: id, categoryName: name, categorySlug: slug } });
-  }
-
-  subcategoryId(id: string, name: string, category: Icategories): void {
-    this.router.navigate(['/product'], {
-      queryParams: {
-        category: category._id,
-        categoryName: category.name,
-        subcategory: id,
-        subcategoryName: name
-      }
+  private applyCounts(products: any[]): void {
+    const counts = new Map<string, number>();
+    products.forEach((product) => {
+      const id = product?.category?._id ?? product?.category;
+      if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
     });
+    this.categData = this.categData.map((item) => ({ ...item, count: counts.get(item._id) ?? 0 }));
   }
 }

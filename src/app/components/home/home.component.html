@@ -46,7 +46,7 @@
   <owl-carousel-o [options]="customOptions">
     @for (categryData of catData; track categryData._id) {
       <ng-template carouselSlide>
-        <div class="px-1.5 cursor-pointer" [routerLink]="['/product']" [queryParams]="{ category: categryData._id, categoryName: categryData.name, categorySlug: categryData.slug }">
+        <div class="px-1.5 cursor-pointer" [routerLink]="['/categories', categryData._id]">
           <img [src]="categryData.image" class="imgslider" [alt]="categryData.name">
           <p class="text-center text-sm font-semibold mt-2" style="color: var(--color-text);">{{categryData.name}}</p>
         </div>

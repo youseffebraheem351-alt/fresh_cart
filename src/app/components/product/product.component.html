@@ -2,7 +2,7 @@
 
   <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
     <div>
-      <span class="section-eyebrow">{{ i18n.t('products.eyebrow') }}</span>
+      <span class="section-eyebrow">{{ filterLabel || i18n.t('products.eyebrow') }}</span>
       <h1 class="section-title text-3xl mt-1">{{ filterLabel || i18n.t('products.title') }}</h1>
       <p class="text-sm mt-1" style="color: var(--color-text-muted);">{{ i18n.t('products.results', { count: totalResults }) }}</p>
     </div>
