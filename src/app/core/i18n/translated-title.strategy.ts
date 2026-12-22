@@ -9,6 +9,7 @@ const ROUTE_TITLE_KEYS: Record<string, TranslationKey> = {
   home: 'title.home',
   product: 'title.products',
   categories: 'title.categories',
+  category: 'title.categories',
   brand: 'title.brands',
   details: 'title.productDetails',
   cart: 'title.cart',
