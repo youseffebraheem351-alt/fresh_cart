@@ -3,8 +3,9 @@ import { Iproduct, Category } from './../../core/interface/iproduct';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ProudctsService } from '../../core/servises2/proudcts.service';
 import { userInfo } from 'os';
-import { Subscription } from 'rxjs';
+import { Subscription, forkJoin } from 'rxjs';
 import { CategoriesService } from '../../core/servies3/categories.service';
+import { ProductService } from '../../servies6/product.service';
 import { Icategories } from '../../core/interface/icategories';
 import { CarouselModule, OwlOptions } from 'ngx-owl-carousel-o';
 import { Router, RouterLink } from '@angular/router';
@@ -32,7 +33,7 @@ export class HomeComponent implements OnInit ,OnDestroy{
 
 [x: string]: any;
 
-  constructor(private _ProudctsService:ProudctsService , private _CategoriesService:CategoriesService , private _CartService:CartService,private _ToastrService:ToastrService , private _NgxSpinnerService:NgxSpinnerService, public wishlist: WishlistService , public auth: AuthService , private _Router: Router){}
+  constructor(private _ProudctsService:ProudctsService , private _CategoriesService:CategoriesService , private _ProductService:ProductService , private _CartService:CartService,private _ToastrService:ToastrService , private _NgxSpinnerService:NgxSpinnerService, public wishlist: WishlistService , public auth: AuthService , private _Router: Router){}
   productData!:Iproduct[];
   productsub!:Subscription;
   catData!:Icategories[];
@@ -106,11 +107,41 @@ export class HomeComponent implements OnInit ,OnDestroy{
     })
 
 
+    this.loadDepartments()
+  }
+
+  /**
+   * The home strip only offers departments that actually hold products, so a tap never
+   * lands on an empty grid. The catalogue is small, so every product page is scanned.
+   */
+  private loadDepartments():void{
     this.catsub = this._CategoriesService.getallCategories().subscribe({
-      next:(res)=>{console.log(res.data)
-        this.catData =res.data
+      next:(res)=>{
+        const cats:Icategories[] = res?.data ?? []
+        this._ProductService.getallproduct({ page: 1, limit: 50 }).subscribe({
+          next:(first)=>{
+            const pages = Math.min(4, first?.metadata?.numberOfPages ?? 1)
+            const rest = []
+            for (let page = 2; page <= pages; page++) {
+              rest.push(this._ProductService.getallproduct({ page, limit: 50 }))
+            }
+            const apply = (products:any[]) => {
+              const counts = new Map<string, number>()
+              products.forEach((product:any) => {
+                const id = product?.category?._id ?? product?.category
+                if (id) counts.set(id, (counts.get(id) ?? 0) + 1)
+              })
+              this.catData = cats.filter((category:Icategories) => (counts.get(category._id) ?? 0) > 0)
+            }
+            if (!rest.length) { apply(first?.data ?? []); return }
+            forkJoin(rest).subscribe({
+              next:(results)=>apply([...(first?.data ?? []), ...results.flatMap((item:any)=>item?.data ?? [])]),
+              error:()=>apply(first?.data ?? [])
+            })
+          },
+          error:()=>(this.catData = cats)
+        })
       },
-    
     })
   }
 

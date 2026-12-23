@@ -90,6 +90,9 @@ export class CategoriesComponent implements OnInit {
       const id = product?.category?._id ?? product?.category;
       if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
     });
-    this.categData = this.categData.map((item) => ({ ...item, count: counts.get(item._id) ?? 0 }));
+    // A department with nothing behind it would only lead to an empty grid, so it is left out.
+    this.categData = this.categData
+      .map((item) => ({ ...item, count: counts.get(item._id) ?? 0 }))
+      .filter((item) => item.count > 0);
   }
 }

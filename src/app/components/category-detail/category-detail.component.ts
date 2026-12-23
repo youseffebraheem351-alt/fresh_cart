@@ -121,11 +121,13 @@ export class CategoryDetailComponent implements OnInit, OnDestroy {
                   if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
                 });
               });
-              this.subcategories = rows.map((row) => ({
-                _id: row._id,
-                name: row.name,
-                count: counts.get(row._id) ?? 0
-              }));
+              this.subcategories = rows
+                .map((row) => ({
+                  _id: row._id,
+                  name: row.name,
+                  count: counts.get(row._id) ?? 0
+                }))
+                .filter((row) => row.count > 0);
             },
             error: () => {
               this.subcategories = rows.map((row) => ({ _id: row._id, name: row.name, count: 0 }));
