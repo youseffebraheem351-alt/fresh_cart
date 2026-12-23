@@ -124,6 +124,6 @@
 .admin-resource__main{display:grid;gap:.15rem;min-width:0}
 .admin-resource__main strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .admin-resource__main small{color:var(--color-text-muted);font-size:.68rem}
-@media(max-width:640px){.admin-order__head{flex-wrap:wrap}.admin-order__total{margin-inline-start:auto}.admin-order__details{padding-inline-start:0}.admin-pager{justify-content:space-between}.admin-field,.admin-field--select{flex:1 1 100%}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.admin-order__head{flex-wrap:wrap}.admin-order__head>.admin-list__main{flex:1 1 100%}.admin-order__total{margin-inline-start:auto}.admin-order__details{padding-inline-start:0}.admin-pager{justify-content:space-between}.admin-field,.admin-field--select{flex:1 1 100%}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 :host-context(html[dir="rtl"]) .admin-pager .fa-chevron-left,:host-context(html[dir="rtl"]) .admin-pager .fa-chevron-right{transform:rotate(180deg)}
 @media(max-width:460px){.admin-stat-grid{grid-template-columns:1fr}}
