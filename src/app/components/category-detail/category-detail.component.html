@@ -40,7 +40,7 @@
                 <button type="button" class="subcategory-chip"
                   [class.subcategory-chip--active]="subcategoryId === sub._id"
                   (click)="pickSubcategory(sub._id)">
-                  {{ sub.name }}
+                  {{ i18n.subcategoryName(sub._id, sub.name) }}
                   <span class="subcategory-chip__count">{{ sub.count }}</span>
                 </button>
               }

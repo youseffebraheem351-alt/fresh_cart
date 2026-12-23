@@ -210,7 +210,8 @@ export class CategoryDetailComponent implements OnInit, OnDestroy {
 
   get subcategoryName(): string | null {
     const row = this.subcategories.find((item) => item._id === this.subcategoryId);
-    return row?.name ?? null;
+    if (!row) return null;
+    return this.i18n.subcategoryName(row._id, row.name);
   }
 
   toggleWishlist(productId: string): void {
