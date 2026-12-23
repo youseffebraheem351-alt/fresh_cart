@@ -57,12 +57,12 @@
   <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
     @for (product of (productData | search:searchinput); track product._id) {
 
-      <div class="product-card">
+      <div class="product-card" [routerLink]="['/Prouductdetails', product._id]" style="cursor: pointer;">
 
         <div class="product-card__media" [routerLink]="['/Prouductdetails', product._id]">
           <img [src]="product.imageCover" [alt]="product.title" loading="lazy" />
         </div>
-        <button type="button" class="product-card__wishlist" (click)="toggleWishlist(product._id)" [attr.aria-label]="wishlist.has(product._id) ? i18n.t('common.removeFromWishlist') : i18n.t('common.addToWishlist')">
+        <button type="button" class="product-card__wishlist" (click)="$event.stopPropagation(); toggleWishlist(product._id)" [attr.aria-label]="wishlist.has(product._id) ? i18n.t('common.removeFromWishlist') : i18n.t('common.addToWishlist')">
           <i [class]="wishlist.has(product._id) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
         </button>
 
@@ -82,7 +82,7 @@
             }
           </div>
 
-          <button class="btn-main product-card__cta" (click)="getCart(product._id)">
+          <button class="btn-main product-card__cta" (click)="$event.stopPropagation(); getCart(product._id)">
             {{ i18n.t('common.addToCart') }}
           </button>
         </div>
