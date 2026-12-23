@@ -39,8 +39,6 @@
               @for (sub of subcategories; track sub._id) {
                 <button type="button" class="subcategory-chip"
                   [class.subcategory-chip--active]="subcategoryId === sub._id"
-                  [class.subcategory-chip--empty]="sub.count === 0"
-                  [disabled]="sub.count === 0"
                   (click)="pickSubcategory(sub._id)">
                   {{ sub.name }}
                   <span class="subcategory-chip__count">{{ sub.count }}</span>

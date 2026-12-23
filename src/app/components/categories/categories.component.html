@@ -15,7 +15,7 @@
   <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
     @for (item of categData; track item._id) {
       <a class="category-card" [routerLink]="['/categories', item._id]">
-        <img [src]="item.image" [alt]="item.name" />
+        <img [src]="item.image" [alt]="item.name" loading="lazy" (error)="onImageError($event)" />
         <div class="category-card__overlay"></div>
         <div class="category-card__label">
           <div class="min-w-0">

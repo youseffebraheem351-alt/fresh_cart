@@ -78,6 +78,12 @@ export class CategoriesComponent implements OnInit {
     });
   }
 
+  /** A department whose image cannot load shows the card frame instead of a broken icon. */
+  onImageError(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    image.style.visibility = 'hidden';
+  }
+
   private applyCounts(products: any[]): void {
     const counts = new Map<string, number>();
     products.forEach((product) => {
