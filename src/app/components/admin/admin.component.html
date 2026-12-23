@@ -1,45 +1,272 @@
 <section class="admin-shell">
   <button type="button" class="admin-menu-toggle btn-icon" (click)="sidebarOpen = !sidebarOpen" [attr.aria-label]="i18n.t('admin.openMenu')"><i class="fa-solid fa-bars"></i></button>
+
   <aside class="admin-sidebar" [class.is-open]="sidebarOpen">
     <div class="admin-sidebar__heading"><span class="admin-mark"><i class="fa-solid fa-chart-line"></i></span><span>{{ i18n.t('admin.title') }}</span></div>
     <p class="admin-sidebar__caption">{{ i18n.t('admin.caption') }}</p>
     <nav class="admin-sidebar__nav" [attr.aria-label]="i18n.t('admin.sections')">
-      <button type="button" [class.is-active]="activeSection === 'overview'" (click)="selectSection('overview')"><i class="fa-solid fa-grid-2"></i> {{ i18n.t('admin.overview') }}</button>
-      <button type="button" [class.is-active]="activeSection === 'products'" (click)="selectSection('products')"><i class="fa-solid fa-box"></i> {{ i18n.t('admin.products') }}</button>
-      <button type="button" [class.is-active]="activeSection === 'categories'" (click)="selectSection('categories')"><i class="fa-solid fa-layer-group"></i> {{ i18n.t('admin.categories') }}</button>
-      <button type="button" [class.is-active]="activeSection === 'brands'" (click)="selectSection('brands')"><i class="fa-solid fa-tag"></i> {{ i18n.t('admin.brands') }}</button>
-      <button type="button" [class.is-active]="activeSection === 'users'" (click)="selectSection('users')"><i class="fa-solid fa-users"></i> {{ i18n.t('admin.users') }}</button>
-      <button type="button" [class.is-active]="activeSection === 'orders'" (click)="selectSection('orders')"><i class="fa-solid fa-receipt"></i> {{ i18n.t('admin.orders') }}</button>
+      @for (item of sections; track item) {
+        <button type="button" [class.is-active]="section === item" (click)="selectSection(item)">
+          <i class="fa-solid" [ngClass]="icon(item)"></i> {{ i18n.t(titleKey(item)) }}
+        </button>
+      }
     </nav>
-    <button type="button" class="admin-refresh btn-secondary" (click)="loadDashboard()"><i class="fa-solid fa-rotate"></i> {{ i18n.t('admin.refresh') }}</button>
+    <button type="button" class="admin-refresh btn-secondary" (click)="refresh()"><i class="fa-solid fa-rotate"></i> {{ i18n.t('admin.refresh') }}</button>
   </aside>
 
   <div class="admin-content">
     <header class="admin-content__header">
-      <div><span class="section-eyebrow">{{ i18n.t('admin.workspace') }}</span><h1 class="section-title text-3xl mt-1">{{ i18n.t('admin.dashboard') }}</h1></div>
+      <div>
+        <span class="section-eyebrow">{{ i18n.t('admin.workspace') }}</span>
+        <h1 class="section-title text-3xl mt-1">{{ i18n.t(titleKey(section)) }}</h1>
+      </div>
       <span class="admin-live"><i class="fa-solid fa-circle"></i> {{ i18n.t('admin.liveData') }}</span>
     </header>
 
-    @if (loading) { <div class="empty-state surface-card">{{ i18n.t('admin.loading') }}</div> }
-    @if (error) { <p class="admin-alert">{{ i18n.t('admin.error') }}</p> }
+    <!-- Overview: the API's own counters plus the newest rows. -->
+    @if (section === 'overview') {
+      @if ((overviewLoading || catalogueLoading) && !usersTotal && !ordersTotal) {
+        <div class="empty-state surface-card">{{ i18n.t('admin.loading') }}</div>
+      } @else {
+        @if (overviewError || catalogueError) {
+          <div class="admin-alert-row">
+            <p class="admin-alert">{{ i18n.t('admin.sectionError') }}</p>
+            <button type="button" class="admin-retry" (click)="loadOverview(); loadCatalogue()">{{ i18n.t('admin.retry') }}</button>
+          </div>
+        }
+        <div class="admin-stat-grid">
+          <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-users"></i></span><div><p>{{ i18n.t('admin.registeredUsers') }}</p><strong>{{ num(usersTotal) }}</strong></div></div>
+          <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-receipt"></i></span><div><p>{{ i18n.t('admin.orders') }}</p><strong>{{ num(ordersTotal) }}</strong></div></div>
+          <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-box"></i></span><div><p>{{ i18n.t('admin.productsCount') }}</p><strong>{{ num(productTotal) }}</strong></div></div>
+          <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-layer-group"></i></span><div><p>{{ i18n.t('admin.categories') }}</p><strong>{{ num(categoryTotal) }}</strong></div></div>
+          <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-tags"></i></span><div><p>{{ i18n.t('admin.brands') }}</p><strong>{{ num(brandTotal) }}</strong></div></div>
+        </div>
+        <div class="admin-grid-two">
+          <div class="surface-card admin-panel">
+            <div class="admin-panel__heading"><h2>{{ i18n.t('admin.recentUsers') }}</h2><button type="button" (click)="selectSection('users')">{{ i18n.t('admin.viewAll') }}</button></div>
+            <div class="admin-list">
+              @for (user of recentUsers; track user._id) {
+                <div class="admin-list__row">
+                  <span class="admin-avatar">{{ initial(user.name) }}</span>
+                  <span class="admin-list__main"><strong>{{ user.name || '—' }}</strong><small>{{ user.email }}</small></span>
+                  <small class="admin-list__date">{{ user.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small>
+                </div>
+              }
+              @if (!recentUsers.length) { <p class="admin-empty">{{ i18n.t('admin.noResults') }}</p> }
+            </div>
+          </div>
+          <div class="surface-card admin-panel">
+            <div class="admin-panel__heading"><h2>{{ i18n.t('admin.recentOrders') }}</h2><button type="button" (click)="selectSection('orders')">{{ i18n.t('admin.viewAll') }}</button></div>
+            <div class="admin-list">
+              @for (order of recentOrders; track order._id) {
+                <div class="admin-list__row">
+                  <span class="admin-avatar"><i class="fa-solid fa-receipt"></i></span>
+                  <span class="admin-list__main"><strong>{{ i18n.t('admin.orderNumber') }}{{ orderRef(order) }}</strong><small>{{ order.user?.name || i18n.t('admin.customer') }} · {{ order.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small></span>
+                  <strong class="admin-order__total">{{ money(order.totalOrderPrice) }}</strong>
+                </div>
+              }
+              @if (!recentOrders.length) { <p class="admin-empty">{{ i18n.t('admin.noResults') }}</p> }
+            </div>
+          </div>
+        </div>
+      }
+    }
 
-    @if (!loading && activeSection === 'overview') {
-      <div class="admin-stat-grid">
-        <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-users"></i></span><div><p>{{ i18n.t('admin.registeredUsers') }}</p><strong>{{totalUsers}}</strong></div></div>
-        <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-receipt"></i></span><div><p>{{ i18n.t('admin.ordersReturned') }}</p><strong>{{totalOrders}}</strong></div></div>
-        <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-box"></i></span><div><p>{{ i18n.t('admin.productsCount') }}</p><strong>{{products.length}}</strong></div></div>
-        <div class="admin-stat"><span class="admin-stat__icon"><i class="fa-solid fa-tags"></i></span><div><p>{{ i18n.t('admin.categoriesBrands') }}</p><strong>{{categories.length}} / {{brands.length}}</strong></div></div>
-      </div>
-      <div class="admin-grid-two">
-        <div class="surface-card admin-panel"><div class="admin-panel__heading"><h2>{{ i18n.t('admin.recentUsers') }}</h2><button type="button" (click)="selectSection('users')">{{ i18n.t('admin.viewAll') }}</button></div><div class="admin-list">@for (user of users.slice(0, 6); track user._id) { <div class="admin-list__row"><span class="admin-avatar">{{user.name?.charAt(0)?.toUpperCase()}}</span><span class="admin-list__main"><strong>{{user.name}}</strong><small>{{user.email}}</small></span><small>{{user.createdAt | date:'mediumDate'}}</small></div> }</div></div>
-        <div class="surface-card admin-panel"><div class="admin-panel__heading"><h2>{{ i18n.t('admin.recentOrders') }}</h2><button type="button" (click)="selectSection('orders')">{{ i18n.t('admin.viewAll') }}</button></div><div class="admin-list">@for (order of orders.slice(0, 6); track order._id) { <div class="admin-list__row"><span class="admin-avatar"><i class="fa-solid fa-receipt"></i></span><span class="admin-list__main"><strong>{{ i18n.t('admin.orderNumber') }}{{order._id?.slice(-6)}}</strong><small>{{order.paymentMethodType || i18n.t('admin.paymentPending')}}</small></span><strong>{{order.totalOrderPrice}} EGP</strong></div> }</div></div>
+    <!-- Products: the whole catalogue, searched and paged in the browser. -->
+    @if (section === 'products') {
+      <div class="surface-card admin-panel">
+        <div class="admin-panel__heading"><h2>{{ i18n.t('admin.products') }}</h2><span>{{ i18n.t('admin.total', { count: num(productTotal) }) }}</span></div>
+        <div class="admin-toolbar">
+          <label class="admin-field">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" [value]="productQuery" (input)="productQuery = $any($event.target).value; onProductFilter()" [placeholder]="i18n.t('admin.searchProducts')" [attr.aria-label]="i18n.t('admin.searchProducts')">
+          </label>
+          <label class="admin-field admin-field--select">
+            <i class="fa-solid fa-layer-group"></i>
+            <select [value]="productCategory" (change)="productCategory = $any($event.target).value; onProductFilter()" [attr.aria-label]="i18n.t('admin.allCategories')">
+              <option value="">{{ i18n.t('admin.allCategories') }}</option>
+              @for (category of categories; track category._id) { <option [value]="category._id">{{ categoryLabel(category) }}</option> }
+            </select>
+          </label>
+          <label class="admin-field admin-field--select">
+            <i class="fa-solid fa-arrow-down-wide-short"></i>
+            <select [value]="productSort" (change)="productSort = $any($event.target).value; onProductFilter()" [attr.aria-label]="i18n.t('admin.sort')">
+              <option value="name">{{ i18n.t('admin.sortNameAsc') }}</option>
+              <option value="price-asc">{{ i18n.t('admin.sortPriceAsc') }}</option>
+              <option value="price-desc">{{ i18n.t('admin.sortPriceDesc') }}</option>
+            </select>
+          </label>
+        </div>
+        <p class="admin-note">{{ i18n.t('admin.productsNote') }}</p>
+        @if (catalogueLoading) { <p class="admin-empty">{{ i18n.t('common.loading') }}</p> }
+        @else if (catalogueError) {
+          <div class="admin-alert-row"><p class="admin-alert">{{ i18n.t('admin.sectionError') }}</p><button type="button" class="admin-retry" (click)="loadCatalogue()">{{ i18n.t('admin.retry') }}</button></div>
+        }
+        @else if (!filteredProducts.length) { <p class="admin-empty">{{ i18n.t('admin.noResults') }}</p> }
+        @else {
+          <div class="admin-list">
+            @for (product of pagedProducts; track product._id) {
+              <div class="admin-list__row">
+                <img [src]="product.imageCover" [alt]="productLabel(product)" class="admin-product-image" loading="lazy">
+                <span class="admin-list__main"><strong>{{ productLabel(product) }}</strong><small>{{ categoryLabel(product.category) }} · {{ brandLabel(product.brand) }}</small></span>
+                <small class="admin-list__sold">{{ i18n.t('admin.sold', { count: num(product.sold) }) }}</small>
+                <strong class="admin-order__total">{{ money(product.price) }}</strong>
+              </div>
+            }
+          </div>
+          <div class="admin-pager">
+            <button type="button" (click)="prevProducts()" [disabled]="productPage <= 1"><i class="fa-solid fa-chevron-left"></i> {{ i18n.t('common.previous') }}</button>
+            <span>{{ i18n.t('admin.pageOf', { page: num(productPage), pages: num(productPages) }) }}</span>
+            <button type="button" (click)="nextProducts()" [disabled]="productPage >= productPages">{{ i18n.t('common.next') }} <i class="fa-solid fa-chevron-right"></i></button>
+            <label class="admin-jump"><input type="number" min="1" [max]="productPages" [value]="productPage" (change)="jumpProductsPage($any($event.target).value)" [attr.aria-label]="i18n.t('admin.goToPage')"></label>
+          </div>
+        }
       </div>
     }
 
-    @if (!loading && activeSection === 'products') { <div class="surface-card admin-panel"><div class="admin-panel__heading"><h2>{{ i18n.t('admin.products') }}</h2><span>{{ i18n.t('admin.returned', { count: products.length }) }}</span></div><div class="admin-list">@for (product of products; track product._id) { <div class="admin-list__row"><img [src]="product.imageCover" [alt]="product.title" class="admin-product-image"><span class="admin-list__main"><strong>{{product.title}}</strong><small>{{product.category?.name}} · {{product.brand?.name}}</small></span><strong>{{product.price}} EGP</strong></div> }</div></div> }
-    @if (!loading && activeSection === 'categories') { <div class="admin-card-grid">@for (category of categories; track category._id) { <div class="surface-card admin-resource"><img [src]="category.image" [alt]="category.name"><strong>{{category.name}}</strong></div> }</div> }
-    @if (!loading && activeSection === 'brands') { <div class="admin-card-grid">@for (brand of brands; track brand._id) { <div class="surface-card admin-resource"><img [src]="brand.image" [alt]="brand.name"><strong>{{brand.name}}</strong></div> }</div> }
-    @if (!loading && activeSection === 'users') { <div class="surface-card admin-panel"><div class="admin-panel__heading"><h2>{{ i18n.t('admin.registeredUsers') }}</h2><span>{{ i18n.t('admin.total', { count: totalUsers }) }}</span></div><p class="admin-note">{{ i18n.t('admin.usersNote') }}</p><div class="admin-list">@for (user of users; track user._id) { <div class="admin-list__row"><span class="admin-avatar">{{user.name?.charAt(0)?.toUpperCase()}}</span><span class="admin-list__main"><strong>{{user.name}}</strong><small>{{user.email}}</small></span><small>{{user.createdAt | date:'medium'}}</small></div> }</div></div> }
-    @if (!loading && activeSection === 'orders') { <div class="surface-card admin-panel"><div class="admin-panel__heading"><h2>{{ i18n.t('admin.orders') }}</h2><span>{{ i18n.t('admin.total', { count: totalOrders }) }}</span></div><div class="admin-list">@for (order of orders; track order._id) { <div class="admin-list__row"><span class="admin-avatar"><i class="fa-solid fa-receipt"></i></span><span class="admin-list__main"><strong>{{ i18n.t('admin.orderNumber') }}{{order._id?.slice(-8)}}</strong><small>{{order.paymentMethodType}} · {{order.isPaid ? i18n.t('orders.paid') : i18n.t('admin.unpaid')}}</small></span><strong>{{order.totalOrderPrice}} EGP</strong></div> }</div></div> }
+    <!-- Categories: every department with how many products it holds. -->
+    @if (section === 'categories') {
+      <div class="surface-card admin-panel">
+        <div class="admin-panel__heading"><h2>{{ i18n.t('admin.categories') }}</h2><span>{{ i18n.t('admin.total', { count: num(categoryTotal) }) }}</span></div>
+        <p class="admin-note">{{ i18n.t('admin.categoriesNote') }}</p>
+        @if (catalogueLoading) { <p class="admin-empty">{{ i18n.t('common.loading') }}</p> }
+        @else if (catalogueError) {
+          <div class="admin-alert-row"><p class="admin-alert">{{ i18n.t('admin.sectionError') }}</p><button type="button" class="admin-retry" (click)="loadCatalogue()">{{ i18n.t('admin.retry') }}</button></div>
+        }
+        @else {
+          <div class="admin-card-grid">
+            @for (category of sortedCategories; track category._id) {
+              <div class="surface-card admin-resource">
+                <img [src]="category.image" [alt]="categoryLabel(category)" loading="lazy">
+                <span class="admin-resource__main"><strong>{{ categoryLabel(category) }}</strong><small>{{ i18n.t('admin.productsInGroup', { count: num(countForCategory(category._id)) }) }}</small></span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Brands: every brand the API returns, with its product count. -->
+    @if (section === 'brands') {
+      <div class="surface-card admin-panel">
+        <div class="admin-panel__heading"><h2>{{ i18n.t('admin.brands') }}</h2><span>{{ i18n.t('admin.total', { count: num(brandTotal) }) }}</span></div>
+        <p class="admin-note">{{ i18n.t('admin.brandsNote') }}</p>
+        @if (catalogueLoading) { <p class="admin-empty">{{ i18n.t('common.loading') }}</p> }
+        @else if (catalogueError) {
+          <div class="admin-alert-row"><p class="admin-alert">{{ i18n.t('admin.sectionError') }}</p><button type="button" class="admin-retry" (click)="loadCatalogue()">{{ i18n.t('admin.retry') }}</button></div>
+        }
+        @else {
+          <div class="admin-card-grid">
+            @for (brand of sortedBrands; track brand._id) {
+              <div class="surface-card admin-resource">
+                <img [src]="brand.image" [alt]="brandLabel(brand)" loading="lazy">
+                <span class="admin-resource__main"><strong>{{ brandLabel(brand) }}</strong><small>{{ i18n.t('admin.productsInGroup', { count: num(countForBrand(brand._id)) }) }}</small></span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Users: paged and searched through the API. -->
+    @if (section === 'users') {
+      <div class="surface-card admin-panel">
+        <div class="admin-panel__heading"><h2>{{ i18n.t('admin.registeredUsers') }}</h2><span>{{ i18n.t('admin.total', { count: num(usersTotal) }) }}</span></div>
+        <div class="admin-toolbar">
+          <label class="admin-field">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" [value]="userQuery" (input)="onUserSearch($event)" [placeholder]="i18n.t('admin.searchUsers')" [attr.aria-label]="i18n.t('admin.searchUsers')">
+          </label>
+          @if (userQuery) { <button type="button" class="admin-clear" (click)="clearUserSearch()">{{ i18n.t('admin.clear') }}</button> }
+        </div>
+        <p class="admin-note">{{ i18n.t('admin.usersNote') }}</p>
+        @if (usersLoading) { <p class="admin-empty">{{ i18n.t('common.loading') }}</p> }
+        @else if (usersError) {
+          <div class="admin-alert-row"><p class="admin-alert">{{ i18n.t('admin.sectionError') }}</p><button type="button" class="admin-retry" (click)="loadUsers()">{{ i18n.t('admin.retry') }}</button></div>
+        }
+        @else if (!users.length) { <p class="admin-empty">{{ i18n.t('admin.noResults') }}</p> }
+        @else {
+          <div class="admin-list">
+            @for (user of users; track user._id) {
+              <div class="admin-list__row">
+                <span class="admin-avatar">{{ initial(user.name) }}</span>
+                <span class="admin-list__main"><strong>{{ user.name || '—' }}</strong><small>{{ user.email }}</small></span>
+                <small class="admin-list__date">{{ user.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small>
+              </div>
+            }
+          </div>
+          <div class="admin-pager">
+            <button type="button" (click)="prevUsers()" [disabled]="usersPage <= 1"><i class="fa-solid fa-chevron-left"></i> {{ i18n.t('common.previous') }}</button>
+            <span>{{ i18n.t('admin.pageOf', { page: num(usersPage), pages: num(usersPages) }) }}</span>
+            <button type="button" (click)="nextUsers()" [disabled]="usersPage >= usersPages">{{ i18n.t('common.next') }} <i class="fa-solid fa-chevron-right"></i></button>
+            <label class="admin-jump"><input type="number" min="1" [max]="usersPages" [value]="usersPage" (change)="jumpUsersPage($any($event.target).value)" [attr.aria-label]="i18n.t('admin.goToPage')"></label>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Orders: every order in the shop, newest first, expandable for its items. -->
+    @if (section === 'orders') {
+      <div class="surface-card admin-panel">
+        <div class="admin-panel__heading"><h2>{{ i18n.t('admin.orders') }}</h2><span>{{ i18n.t('admin.total', { count: num(ordersTotal) }) }}</span></div>
+        <div class="admin-toolbar">
+          <label class="admin-field admin-field--select">
+            <i class="fa-solid fa-arrow-down-wide-short"></i>
+            <select [value]="ordersSort" (change)="setOrdersSort($any($event.target).value)" [attr.aria-label]="i18n.t('admin.sort')">
+              <option value="-createdAt">{{ i18n.t('admin.sortNewest') }}</option>
+              <option value="createdAt">{{ i18n.t('admin.sortOldest') }}</option>
+            </select>
+          </label>
+        </div>
+        <p class="admin-note">{{ i18n.t('admin.ordersNote') }}</p>
+        @if (ordersLoading) { <p class="admin-empty">{{ i18n.t('common.loading') }}</p> }
+        @else if (ordersError) {
+          <div class="admin-alert-row"><p class="admin-alert">{{ i18n.t('admin.sectionError') }}</p><button type="button" class="admin-retry" (click)="loadOrders()">{{ i18n.t('admin.retry') }}</button></div>
+        }
+        @else if (!orders.length) { <p class="admin-empty">{{ i18n.t('admin.noResults') }}</p> }
+        @else {
+          <div class="admin-list">
+            @for (order of orders; track order._id) {
+              <div class="admin-order">
+                <button type="button" class="admin-order__head" (click)="toggleOrder(order._id)" [attr.aria-expanded]="openOrder === order._id">
+                  <span class="admin-avatar"><i class="fa-solid fa-receipt"></i></span>
+                  <span class="admin-list__main">
+                    <strong>{{ i18n.t('admin.orderNumber') }}{{ orderRef(order) }}</strong>
+                    <small>{{ order.user?.name || i18n.t('admin.customer') }} · {{ order.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small>
+                  </span>
+                  <span class="admin-badges">
+                    <span class="admin-badge" [class.admin-badge--ok]="order.isPaid">{{ order.isPaid ? i18n.t('orders.paid') : i18n.t('admin.unpaid') }}</span>
+                    <span class="admin-badge" [class.admin-badge--ok]="order.isDelivered">{{ order.isDelivered ? i18n.t('orders.delivered') : i18n.t('orders.notDelivered') }}</span>
+                  </span>
+                  <strong class="admin-order__total">{{ money(order.totalOrderPrice) }}</strong>
+                  <i class="fa-solid" [ngClass]="openOrder === order._id ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+                @if (openOrder === order._id) {
+                  <div class="admin-order__details">
+                    <div class="admin-kv"><span>{{ i18n.t('admin.customer') }}</span><strong>{{ order.user?.name || '—' }}{{ order.user?.email ? ' · ' + order.user.email : '' }}</strong></div>
+                    <div class="admin-kv"><span>{{ i18n.t('orders.payment') }}</span><strong>{{ paymentLabel(order.paymentMethodType) }}</strong></div>
+                    <div class="admin-kv"><span>{{ i18n.t('orders.shippingAddress') }}</span><strong>{{ order.shippingAddress?.details }}{{ order.shippingAddress?.city ? ' · ' + order.shippingAddress.city : '' }}{{ order.shippingAddress?.phone ? ' · ' + order.shippingAddress.phone : '' }}</strong></div>
+                    <div class="admin-items">
+                      @for (item of (order.cartItems ?? []); track item._id) {
+                        <div class="admin-item">
+                          <img [src]="item.product?.imageCover" [alt]="productLabel(item.product)" loading="lazy">
+                          <span class="admin-item__main"><strong>{{ productLabel(item.product) }}</strong><small>{{ i18n.t('orders.qty') }} {{ item.count }} × {{ money(item.price) }}</small></span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <div class="admin-pager">
+            <button type="button" (click)="prevOrders()" [disabled]="ordersPage <= 1"><i class="fa-solid fa-chevron-left"></i> {{ i18n.t('common.previous') }}</button>
+            <span>{{ i18n.t('admin.pageOf', { page: num(ordersPage), pages: num(ordersPages) }) }}</span>
+            <button type="button" (click)="nextOrders()" [disabled]="ordersPage >= ordersPages">{{ i18n.t('common.next') }} <i class="fa-solid fa-chevron-right"></i></button>
+            <label class="admin-jump"><input type="number" min="1" [max]="ordersPages" [value]="ordersPage" (change)="jumpOrdersPage($any($event.target).value)" [attr.aria-label]="i18n.t('admin.goToPage')"></label>
+          </div>
+        }
+      </div>
+    }
   </div>
 </section>

@@ -44,6 +44,8 @@ export const routes: Routes = [
     {path:"my-orders" , component:MyOrdersComponent, title:"My Orders", canActivate:[authGuard]},
     {path:"my-orders/:id" , component:OrderDetailsComponent, title:"Order details", canActivate:[authGuard]},
     {path:"wishlist" , component:WishlistComponent, title:"Wishlist", canActivate:[authGuard]},
+    // The dashboard reads the shop-wide listings; it keeps the site header so the admin can move around.
+    {path:"admin" , component: AdminComponent, canActivate:[authGuard, adminGuard], title:'Admin'},
     // The payment provider returns the shopper here after a card payment.
     {path:"allorders" , redirectTo:"my-orders", pathMatch:'full'},
   ]},
@@ -53,7 +55,6 @@ export const routes: Routes = [
     {path:"Register" , component:RegisterComponent , title:"Register"},
     {path:"forgot-password" , component:ForgotPasswordComponent , title:"Forgot password"},
   ]},
-  {path: 'admin', component: AdminComponent, canActivate: [authGuard, adminGuard], title: 'Admin'},
   {path:"**" , component:NotfoundComponent ,title:'ERROR 404'}
   
 
