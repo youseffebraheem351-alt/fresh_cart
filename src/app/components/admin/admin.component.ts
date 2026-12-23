@@ -184,9 +184,9 @@ export class AdminComponent implements OnInit, OnDestroy {
       orders: this.adminApi.getOrders({ page: 1, limit: 6, sort: '-createdAt' })
     }).subscribe({
       next: (res) => {
-        this.recentUsers = res.users?.users ?? [];
+        this.recentUsers = (res.users?.users ?? []).map((user: any) => this.maskUser(user));
         this.usersTotal = res.users?.totalUsers ?? this.usersTotal;
-        this.recentOrders = res.orders?.data ?? [];
+        this.recentOrders = (res.orders?.data ?? []).map((order: any) => this.maskOrder(order));
         this.ordersTotal = res.orders?.results ?? this.ordersTotal;
         this.overviewLoading = false;
       },
@@ -262,7 +262,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.usersError = false;
     this.adminApi.getUsers({ page: this.usersPage, limit: PAGE_SIZE, name: this.userQuery, sort: '-createdAt' }).subscribe({
       next: (res) => {
-        this.users = res?.users ?? [];
+        this.users = (res?.users ?? []).map((user: any) => this.maskUser(user));
         this.usersTotal = res?.totalUsers ?? this.users.length;
         this.usersPages = Math.max(1, res?.metadata?.numberOfPages ?? 1);
         this.usersPage = Math.min(this.usersPage, this.usersPages);
@@ -312,7 +312,7 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.ordersError = false;
     this.adminApi.getOrders({ page: this.ordersPage, limit: PAGE_SIZE, sort: this.ordersSort }).subscribe({
       next: (res) => {
-        this.orders = res?.data ?? [];
+        this.orders = (res?.data ?? []).map((order: any) => this.maskOrder(order));
         this.ordersTotal = res?.results ?? this.orders.length;
         this.ordersPages = Math.max(1, res?.metadata?.numberOfPages ?? 1);
         this.ordersPage = Math.min(this.ordersPage, this.ordersPages);
@@ -441,32 +441,52 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   /**
    * The shop runs on a public training API whose rows carry real-looking customer
-   * details. They are masked here, before anything reaches the DOM, so the public
-   * page never shows a full name, email, phone number or street address.
+   * details. Each record is reduced here, in the callback that receives the
+   * response, so a full name, email, phone number or street address never reaches
+   * component state or the DOM - only the masked copy does.
    */
-  maskName(name: string | null | undefined): string {
-    const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return '—';
+  private maskUser(user: any): any {
+    if (!user) return user;
+    const parts = String(user.name ?? '').trim().split(/\s+/).filter(Boolean);
     const second = parts[1] ? parts[1].charAt(0).toUpperCase() : '';
-    return second ? `${parts[0]} ${second}.` : parts[0];
+    const email = String(user.email ?? '').trim();
+    const at = email.indexOf('@');
+    return {
+      _id: user._id,
+      createdAt: user.createdAt,
+      name: parts.length ? (second ? `${parts[0]} ${second}.` : parts[0]) : '',
+      email: at > 0 ? `${email.charAt(0)}***${email.slice(at)}` : ''
+    };
   }
 
-  maskEmail(email: string | null | undefined): string {
-    const value = (email ?? '').trim();
-    const at = value.indexOf('@');
-    if (at < 1) return '—';
-    return `${value.charAt(0)}***${value.slice(at)}`;
+  private maskOrder(order: any): any {
+    if (!order) return order;
+    const address = order.shippingAddress ?? {};
+    return {
+      _id: order._id,
+      createdAt: order.createdAt,
+      isPaid: order.isPaid,
+      isDelivered: order.isDelivered,
+      totalOrderPrice: order.totalOrderPrice,
+      paymentMethodType: order.paymentMethodType,
+      cartItems: (order.cartItems ?? []).map((item: any) => ({
+        _id: item?._id,
+        count: item?.count,
+        price: item?.price,
+        product: item?.product
+      })),
+      user: order.user ? this.maskUser(order.user) : null,
+      shippingAddress: {
+        city: String(address.city ?? '').trim(),
+        phone: this.maskPhone(address.phone)
+      }
+    };
   }
 
-  maskPhone(phone: string | null | undefined): string {
-    const digits = (phone ?? '').replace(/\D/g, '');
-    if (digits.length < 2) return '—';
-    return `••${digits.slice(-2)}`;
-  }
-
-  maskAddress(address: any): string {
-    const city = String(address?.city ?? '').trim();
-    return city || this.i18n.t('admin.addressHidden');
+  /** Only the last two digits of a phone number survive. */
+  private maskPhone(phone: string | null | undefined): string {
+    const digits = String(phone ?? '').replace(/\D/g, '');
+    return digits.length >= 2 ? `••${digits.slice(-2)}` : '';
   }
 
   initial(name: string | null | undefined): string {
