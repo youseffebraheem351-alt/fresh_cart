@@ -45,8 +45,8 @@ import { TranslationService } from '../../core/i18n/translation.service';
                 <i class="fa-solid fa-heart"></i>
               </button>
               <div class="product-card__body">
-                <span class="product-card__eyebrow">{{ item.category?.name || i18n.t('details.productFallback') }}</span>
-                <h3 class="product-card__title">{{ item.title }}</h3>
+                <span class="product-card__eyebrow">{{ item.category ? i18n.categoryName(item.category._id, item.category.name) : i18n.t('details.productFallback') }}</span>
+                <h3 class="product-card__title">{{ i18n.productName(item._id, item.title) }}</h3>
                 <div class="product-card__footer">
                   <span class="product-card__price">{{ item.price }} {{ i18n.t('common.currency') }}</span>
                   <span class="product-card__rating"><i class="fa-solid fa-star"></i> {{ item.ratingsAverage }}</span>
