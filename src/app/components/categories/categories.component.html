@@ -19,7 +19,7 @@
         <div class="category-card__overlay"></div>
         <div class="category-card__label">
           <div class="min-w-0">
-            <h2>{{ item.name }}</h2>
+            <h2>{{ i18n.categoryName(item._id, item.name) }}</h2>
             @if (item.count !== null) {
               <p class="text-xs mt-0.5" style="color: var(--green-200);">
                 @if (item.count === 0) {

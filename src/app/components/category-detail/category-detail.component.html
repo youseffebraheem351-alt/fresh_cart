@@ -4,7 +4,7 @@
     <a routerLink="/categories" class="hover:underline">{{ i18n.t('category.back') }}</a>
     @if (category) {
       <span class="mx-1">/</span>
-      <span style="color: var(--color-text);">{{ category.name }}</span>
+      <span style="color: var(--color-text);">{{ i18n.categoryName(category._id, category.name) }}</span>
     }
   </nav>
 
@@ -92,9 +92,9 @@
             </button>
 
             <div class="product-card__body">
-              <span class="product-card__eyebrow">{{ (product.category?.name || '').toUpperCase() }}</span>
+              <span class="product-card__eyebrow">{{ i18n.categoryName(product.category?._id || '', product.category?.name || '') }}</span>
               <h3 class="product-card__title" [routerLink]="['/Prouductdetails', product._id]" style="cursor: pointer;">
-                {{ (product.title || '').split(' ').slice(0,4).join(' ') }}
+                {{ i18n.productName(product._id, (product.title || '').split(' ').slice(0,4).join(' ')) }}
               </h3>
 
               <div class="product-card__footer">

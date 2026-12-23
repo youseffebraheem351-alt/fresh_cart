@@ -72,7 +72,7 @@
           </span>
 
           <h3 class="product-card__title" [routerLink]="['/Prouductdetails', product._id]" style="cursor: pointer;">
-            {{ (product.title || '').split(' ').slice(0,4).join(' ') }}
+            {{ i18n.productName(product._id, (product.title || '').split(' ').slice(0,4).join(' ')) }}
           </h3>
 
           <div class="product-card__footer">
