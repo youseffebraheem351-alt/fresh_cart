@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { AR, EN, TranslationKey } from './translations';
-import { CATEGORY_AR, PRODUCT_AR, SUBCATEGORY_AR } from './catalogue.ar';
+import { CATEGORY_AR, DESCRIPTION_AR, PRODUCT_AR, SUBCATEGORY_AR } from './catalogue.ar';
 
 export type Lang = 'en' | 'ar';
 
@@ -72,9 +72,9 @@ export class TranslationService {
     return PRODUCT_AR[id] ?? fallback;
   }
 
-  /** Long spec blocks stay as the API wrote them until their Arabic wording is added. */
   productDescription(id: string, fallback: string): string {
-    return fallback;
+    if (!this.isArabic()) return fallback;
+    return DESCRIPTION_AR[id] ?? fallback;
   }
 
   subcategoryName(id: string, fallback: string): string {
