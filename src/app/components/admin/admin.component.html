@@ -48,7 +48,7 @@
               @for (user of recentUsers; track user._id) {
                 <div class="admin-list__row">
                   <span class="admin-avatar">{{ initial(user.name) }}</span>
-                  <span class="admin-list__main"><strong>{{ user.name || '—' }}</strong><small>{{ user.email }}</small></span>
+                  <span class="admin-list__main"><strong><bdi>{{ user.name || '—' }}</bdi></strong><small><bdi>{{ user.email }}</bdi></small></span>
                   <small class="admin-list__date">{{ user.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small>
                 </div>
               }
@@ -191,7 +191,7 @@
             @for (user of users; track user._id) {
               <div class="admin-list__row">
                 <span class="admin-avatar">{{ initial(user.name) }}</span>
-                <span class="admin-list__main"><strong>{{ user.name || '—' }}</strong><small>{{ user.email }}</small></span>
+                <span class="admin-list__main"><strong><bdi>{{ user.name || '—' }}</bdi></strong><small><bdi>{{ user.email }}</bdi></small></span>
                 <small class="admin-list__date">{{ user.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small>
               </div>
             }
@@ -245,9 +245,9 @@
                 </button>
                 @if (openOrder === order._id) {
                   <div class="admin-order__details">
-                    <div class="admin-kv"><span>{{ i18n.t('admin.customer') }}</span><strong>{{ order.user?.name || '—' }}{{ order.user?.email ? ' · ' + order.user.email : '' }}</strong></div>
+                    <div class="admin-kv"><span>{{ i18n.t('admin.customer') }}</span><strong><bdi>{{ order.user?.name || '—' }}{{ order.user?.email ? ' · ' + order.user.email : '' }}</bdi></strong></div>
                     <div class="admin-kv"><span>{{ i18n.t('orders.payment') }}</span><strong>{{ paymentLabel(order.paymentMethodType) }}</strong></div>
-                    <div class="admin-kv"><span>{{ i18n.t('orders.shippingAddress') }}</span><strong>{{ order.shippingAddress?.city || i18n.t('admin.addressHidden') }}{{ order.shippingAddress?.phone ? ' · ' + order.shippingAddress.phone : '' }}</strong></div>
+                    <div class="admin-kv"><span>{{ i18n.t('orders.shippingAddress') }}</span><strong><bdi>{{ order.shippingAddress?.city || i18n.t('admin.addressHidden') }}{{ order.shippingAddress?.phone ? ' · ' + order.shippingAddress.phone : '' }}</bdi></strong></div>
                     <div class="admin-items">
                       @for (item of (order.cartItems ?? []); track item._id) {
                         <div class="admin-item">
