@@ -47,9 +47,11 @@
   <owl-carousel-o [options]="customOptions">
     @for (categryData of catData; track categryData._id) {
       <ng-template carouselSlide>
-        <div class="px-1.5 cursor-pointer" [routerLink]="['/categories', categryData._id]">
-          <img [src]="categryData.image" class="imgslider" [alt]="categryData.name">
-          <p class="text-center text-sm font-semibold mt-2" style="color: var(--color-text);">{{ i18n.categoryName(categryData._id, categryData.name) }}</p>
+        <div class="category-slide" [routerLink]="['/categories', categryData._id]">
+          <div class="category-slide__frame">
+            <img [src]="categryData.image" [alt]="i18n.categoryName(categryData._id, categryData.name)" loading="lazy" (error)="onImageError($event)">
+          </div>
+          <p class="category-slide__name">{{ i18n.categoryName(categryData._id, categryData.name) }}</p>
         </div>
       </ng-template>
     }

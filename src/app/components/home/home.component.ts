@@ -163,6 +163,12 @@ ngOnDestroy(): void {
   this.catsub?.unsubscribe()
 }
 
+  /** A department whose picture cannot load keeps the frame instead of a broken icon. */
+  onImageError(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    image.style.visibility = 'hidden';
+  }
+
 toggleWishlist(productId: string): void {
   if (!this.auth.isLoggedIn) {
     this._Router.navigateByUrl('/Register')
