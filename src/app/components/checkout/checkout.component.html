@@ -195,7 +195,7 @@
             <div class="checkout-item">
               <img [src]="item.product.imageCover" [alt]="item.product.title" class="checkout-item__image">
               <div class="checkout-item__content">
-                <p class="checkout-item__title">{{ item.product.title }}</p>
+                <p class="checkout-item__title">{{ i18n.productName(item.product._id, item.product.title) }}</p>
                 <div class="checkout-item__meta">
                   <span>{{ i18n.t('checkout.qty') }}: {{ item.count }}</span>
                   <span>{{ item.price }} {{ i18n.t('common.currency') }}</span>

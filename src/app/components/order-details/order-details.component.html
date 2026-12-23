@@ -75,7 +75,7 @@
           @for (item of items(); track item._id) {
             <div class="flex items-center justify-between gap-3 border-t pt-3" style="border-color: var(--color-border);">
               <div class="min-w-0">
-                <p class="font-medium text-sm" style="color: var(--color-text);">{{ item.product?.title || i18n.t('orders.product') }}</p>
+                <p class="font-medium text-sm" style="color: var(--color-text);">{{ item.product ? i18n.productName(item.product._id, item.product.title) : i18n.t('orders.product') }}</p>
                 <small style="color: var(--color-text-muted);">{{ i18n.t('orders.qty') }}: {{ item.count }}</small>
               </div>
               <strong style="color: var(--color-text);">{{ item.price }} {{ i18n.t('common.currency') }}</strong>
