@@ -117,7 +117,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.cartData = res.data;
         this.selectedProductNames = (res.data?.products ?? []).map(
-          (item: any) => item.product?.title
+          (item: any) => this.i18n.productName(item.product?._id, item.product?.title ?? '')
         ).filter(Boolean);
 
         const firstProductName = this.selectedProductNames[0] ?? '';
