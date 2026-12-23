@@ -227,7 +227,8 @@ export const EN = {
   'admin.returned': '{count} returned',
   'admin.total': '{count} total',
   'admin.usersNote':
-    'Names, emails, and registration dates come from the real Users API. Passwords are never returned or displayed.',
+    'Names, emails and registration dates come from the public Route training API. Personal details are masked in the list below.',
+  'admin.maskedData': 'Masked test data from a public training API - no real customer details are shown.',
   'admin.unpaid': 'Unpaid',
   'admin.sectionError': 'This section could not be loaded from the API.',
   'admin.retry': 'Try again',
@@ -252,7 +253,8 @@ export const EN = {
   'admin.productsNote': 'Every product in the catalogue, with its department, brand and how many were sold.',
   'admin.categoriesNote': 'Every department with the number of products it holds.',
   'admin.brandsNote': 'Every brand the API returns, with how many products each one holds.',
-  'admin.ordersNote': 'Every order placed through the shop, newest first. Open one to see its items and address.',
+  'admin.ordersNote': 'Every order placed through the shop, newest first. Open one to see its items and masked address.',
+  'admin.addressHidden': 'Address hidden',
 
   'common.previous': 'Previous',
   'common.next': 'Next',
@@ -599,7 +601,8 @@ export const AR: Record<TranslationKey, string> = {
   'admin.returned': '{count} مسترجع',
   'admin.total': 'الإجمالي {count}',
   'admin.usersNote':
-    'الأسماء والبريد الإلكتروني وتواريخ التسجيل تأتي من واجهة المستخدمين الحقيقية، وكلمات المرور لا تُعرض أبداً.',
+    'الأسماء والبريد الإلكتروني وتواريخ التسجيل من واجهة Route التدريبية العامة، والبيانات الشخصية مقنّعة في القائمة تحت.',
+  'admin.maskedData': 'بيانات تجريبية مقنّعة من واجهة تدريبية عامة، مفيش بيانات عملاء حقيقية معروضة.',
   'admin.unpaid': 'غير مدفوع',
   'admin.sectionError': 'تعذر تحميل هذا القسم من الـ API.',
   'admin.retry': 'حاول مرة أخرى',
@@ -624,7 +627,8 @@ export const AR: Record<TranslationKey, string> = {
   'admin.productsNote': 'كل منتجات الكتالوج مع القسم والماركة وعدد القطع المبيعة.',
   'admin.categoriesNote': 'كل الأقسام مع عدد المنتجات في كل قسم.',
   'admin.brandsNote': 'كل الماركات التي يرجعها الـ API مع عدد منتجات كل ماركة.',
-  'admin.ordersNote': 'كل الطلبات المسجلة في المتجر، الأحدث أولاً. افتح أي طلب لترى منتجاته وعنوانه.',
+  'admin.ordersNote': 'كل الطلبات المسجلة في المتجر، الأحدث أولاً. افتح أي طلب لترى منتجاته وعنوانه المقنّع.',
+  'admin.addressHidden': 'العنوان مخفي',
 
   'common.previous': 'السابق',
   'common.next': 'التالي',

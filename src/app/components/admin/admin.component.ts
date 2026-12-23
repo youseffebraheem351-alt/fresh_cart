@@ -439,6 +439,36 @@ export class AdminComponent implements OnInit, OnDestroy {
     return String(order?._id ?? '').slice(-8).toUpperCase();
   }
 
+  /**
+   * The shop runs on a public training API whose rows carry real-looking customer
+   * details. They are masked here, before anything reaches the DOM, so the public
+   * page never shows a full name, email, phone number or street address.
+   */
+  maskName(name: string | null | undefined): string {
+    const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '—';
+    const second = parts[1] ? parts[1].charAt(0).toUpperCase() : '';
+    return second ? `${parts[0]} ${second}.` : parts[0];
+  }
+
+  maskEmail(email: string | null | undefined): string {
+    const value = (email ?? '').trim();
+    const at = value.indexOf('@');
+    if (at < 1) return '—';
+    return `${value.charAt(0)}***${value.slice(at)}`;
+  }
+
+  maskPhone(phone: string | null | undefined): string {
+    const digits = (phone ?? '').replace(/\D/g, '');
+    if (digits.length < 2) return '—';
+    return `••${digits.slice(-2)}`;
+  }
+
+  maskAddress(address: any): string {
+    const city = String(address?.city ?? '').trim();
+    return city || this.i18n.t('admin.addressHidden');
+  }
+
   initial(name: string | null | undefined): string {
     return (name ?? '').trim().charAt(0).toUpperCase() || '?';
   }

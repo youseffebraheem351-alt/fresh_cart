@@ -48,7 +48,7 @@
               @for (user of recentUsers; track user._id) {
                 <div class="admin-list__row">
                   <span class="admin-avatar">{{ initial(user.name) }}</span>
-                  <span class="admin-list__main"><strong>{{ user.name || '—' }}</strong><small>{{ user.email }}</small></span>
+                  <span class="admin-list__main"><strong>{{ maskName(user.name) }}</strong><small>{{ maskEmail(user.email) }}</small></span>
                   <small class="admin-list__date">{{ user.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small>
                 </div>
               }
@@ -61,7 +61,7 @@
               @for (order of recentOrders; track order._id) {
                 <div class="admin-list__row">
                   <span class="admin-avatar"><i class="fa-solid fa-receipt"></i></span>
-                  <span class="admin-list__main"><strong>{{ i18n.t('admin.orderNumber') }}{{ orderRef(order) }}</strong><small>{{ order.user?.name || i18n.t('admin.customer') }} · {{ order.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small></span>
+                  <span class="admin-list__main"><strong>{{ i18n.t('admin.orderNumber') }}{{ orderRef(order) }}</strong><small>{{ order.user?.name ? maskName(order.user.name) : i18n.t('admin.customer') }} · {{ order.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small></span>
                   <strong class="admin-order__total">{{ money(order.totalOrderPrice) }}</strong>
                 </div>
               }
@@ -180,6 +180,7 @@
           @if (userQuery) { <button type="button" class="admin-clear" (click)="clearUserSearch()">{{ i18n.t('admin.clear') }}</button> }
         </div>
         <p class="admin-note">{{ i18n.t('admin.usersNote') }}</p>
+        <p class="admin-note admin-note--masked"><i class="fa-solid fa-shield-halved"></i> {{ i18n.t('admin.maskedData') }}</p>
         @if (usersLoading) { <p class="admin-empty">{{ i18n.t('common.loading') }}</p> }
         @else if (usersError) {
           <div class="admin-alert-row"><p class="admin-alert">{{ i18n.t('admin.sectionError') }}</p><button type="button" class="admin-retry" (click)="loadUsers()">{{ i18n.t('admin.retry') }}</button></div>
@@ -190,7 +191,7 @@
             @for (user of users; track user._id) {
               <div class="admin-list__row">
                 <span class="admin-avatar">{{ initial(user.name) }}</span>
-                <span class="admin-list__main"><strong>{{ user.name || '—' }}</strong><small>{{ user.email }}</small></span>
+                <span class="admin-list__main"><strong>{{ maskName(user.name) }}</strong><small>{{ maskEmail(user.email) }}</small></span>
                 <small class="admin-list__date">{{ user.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small>
               </div>
             }
@@ -219,6 +220,7 @@
           </label>
         </div>
         <p class="admin-note">{{ i18n.t('admin.ordersNote') }}</p>
+        <p class="admin-note admin-note--masked"><i class="fa-solid fa-shield-halved"></i> {{ i18n.t('admin.maskedData') }}</p>
         @if (ordersLoading) { <p class="admin-empty">{{ i18n.t('common.loading') }}</p> }
         @else if (ordersError) {
           <div class="admin-alert-row"><p class="admin-alert">{{ i18n.t('admin.sectionError') }}</p><button type="button" class="admin-retry" (click)="loadOrders()">{{ i18n.t('admin.retry') }}</button></div>
@@ -232,7 +234,7 @@
                   <span class="admin-avatar"><i class="fa-solid fa-receipt"></i></span>
                   <span class="admin-list__main">
                     <strong>{{ i18n.t('admin.orderNumber') }}{{ orderRef(order) }}</strong>
-                    <small>{{ order.user?.name || i18n.t('admin.customer') }} · {{ order.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small>
+                    <small>{{ order.user?.name ? maskName(order.user.name) : i18n.t('admin.customer') }} · {{ order.createdAt | date:'mediumDate':'' : i18n.dateLocale() }}</small>
                   </span>
                   <span class="admin-badges">
                     <span class="admin-badge" [class.admin-badge--ok]="order.isPaid">{{ order.isPaid ? i18n.t('orders.paid') : i18n.t('admin.unpaid') }}</span>
@@ -243,9 +245,9 @@
                 </button>
                 @if (openOrder === order._id) {
                   <div class="admin-order__details">
-                    <div class="admin-kv"><span>{{ i18n.t('admin.customer') }}</span><strong>{{ order.user?.name || '—' }}{{ order.user?.email ? ' · ' + order.user.email : '' }}</strong></div>
+                    <div class="admin-kv"><span>{{ i18n.t('admin.customer') }}</span><strong>{{ maskName(order.user?.name) }}{{ order.user?.email ? ' · ' + maskEmail(order.user.email) : '' }}</strong></div>
                     <div class="admin-kv"><span>{{ i18n.t('orders.payment') }}</span><strong>{{ paymentLabel(order.paymentMethodType) }}</strong></div>
-                    <div class="admin-kv"><span>{{ i18n.t('orders.shippingAddress') }}</span><strong>{{ order.shippingAddress?.details }}{{ order.shippingAddress?.city ? ' · ' + order.shippingAddress.city : '' }}{{ order.shippingAddress?.phone ? ' · ' + order.shippingAddress.phone : '' }}</strong></div>
+                    <div class="admin-kv"><span>{{ i18n.t('orders.shippingAddress') }}</span><strong>{{ maskAddress(order.shippingAddress) }}{{ order.shippingAddress?.phone ? ' · ' + maskPhone(order.shippingAddress.phone) : '' }}</strong></div>
                     <div class="admin-items">
                       @for (item of (order.cartItems ?? []); track item._id) {
                         <div class="admin-item">
