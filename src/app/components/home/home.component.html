@@ -43,16 +43,18 @@
       <h2 class="section-title text-2xl mt-1">{{ i18n.t('home.popularCategories') }}</h2>
     </div>
   </div>
+  <div class="overflow-hidden">
   <owl-carousel-o [options]="customOptions">
     @for (categryData of catData; track categryData._id) {
       <ng-template carouselSlide>
         <div class="px-1.5 cursor-pointer" [routerLink]="['/categories', categryData._id]">
           <img [src]="categryData.image" class="imgslider" [alt]="categryData.name">
-          <p class="text-center text-sm font-semibold mt-2" style="color: var(--color-text);">{{categryData.name}}</p>
+          <p class="text-center text-sm font-semibold mt-2" style="color: var(--color-text);">{{ i18n.categoryName(categryData._id, categryData.name) }}</p>
         </div>
       </ng-template>
     }
   </owl-carousel-o>
+  </div>
 </section>
 
 <!-- Products -->
