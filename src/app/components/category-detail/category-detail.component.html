@@ -22,7 +22,7 @@
           <img class="category-hero__image" [src]="category.image" [alt]="category.name" />
           <div class="min-w-0">
             <span class="section-eyebrow">{{ i18n.t('categories.eyebrow') }}</span>
-            <h1 class="section-title text-3xl mt-1">{{ category.name }}</h1>
+            <h1 class="section-title text-3xl mt-1">{{ i18n.categoryName(category._id, category.name) }}</h1>
             <p class="text-sm mt-1" style="color: var(--color-text-muted);">{{ i18n.t('products.results', { count: total }) }}</p>
           </div>
         </div>
