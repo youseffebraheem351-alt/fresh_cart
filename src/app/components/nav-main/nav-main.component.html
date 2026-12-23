@@ -8,7 +8,7 @@
       </a>
 
       <!-- Desktop Links (centered) -->
-      <div class="hidden md:flex items-center justify-center flex-1 gap-1">
+      <div class="hidden lg:flex items-center justify-center flex-1 gap-1 min-w-0">
         <a routerLink="/home" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">{{ i18n.t('nav.home') }}</a>
         <a routerLink="/product" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">{{ i18n.t('nav.products') }}</a>
         <a routerLink="/categories" routerLinkActive="active-link" class="nav-link px-4 py-2 text-sm font-medium rounded-full transition-colors" style="color: var(--color-text-muted);">{{ i18n.t('nav.categories') }}</a>
@@ -17,7 +17,7 @@
       </div>
 
       <!-- Right Side -->
-      <div class="hidden md:flex items-center gap-2">
+      <div class="hidden lg:flex items-center gap-2 shrink-0">
 
         <!-- Theme toggle -->
         <button (click)="themeService.toggle()" class="btn-icon" [attr.aria-label]="i18n.t('nav.toggleTheme')" type="button">
@@ -80,7 +80,7 @@
       </div>
 
       <!-- Mobile Controls -->
-      <div class="md:hidden flex items-center gap-1">
+      <div class="lg:hidden flex items-center gap-1">
         <app-lang-switch [compact]="true"></app-lang-switch>
         <button (click)="themeService.toggle()" class="btn-icon" [attr.aria-label]="i18n.t('nav.toggleTheme')" type="button">
           @if (themeService.mode() === 'dark') {
@@ -106,7 +106,7 @@
 
     <!-- Mobile Menu -->
     @if (isMenuOpen) {
-      <div class="main-mobile-menu md:hidden flex flex-col gap-1 pb-4 border-t pt-3" style="border-color: var(--color-border);">
+      <div class="main-mobile-menu lg:hidden flex flex-col gap-1 pb-4 border-t pt-3" style="border-color: var(--color-border);">
         <a routerLink="/home" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.home') }}</a>
         <a routerLink="/product" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.products') }}</a>
         <a routerLink="/categories" routerLinkActive="active-link" (click)="isMenuOpen = false" class="px-4 py-2.5 text-sm font-medium rounded-lg" style="color: var(--color-text-muted);">{{ i18n.t('nav.categories') }}</a>
