@@ -68,7 +68,7 @@
 
         <div class="product-card__body">
           <span class="product-card__eyebrow">
-            {{ (product.category?.name || '').toUpperCase() }}
+            {{ i18n.isArabic() ? i18n.categoryName(product.category?._id || '', product.category?.name || '') : (product.category?.name || '').toUpperCase() }}
           </span>
 
           <h3 class="product-card__title" [routerLink]="['/Prouductdetails', product._id]" style="cursor: pointer;">

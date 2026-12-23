@@ -157,7 +157,13 @@ export class ProductComponent implements OnInit, OnDestroy {
   }
 
   get filterLabel(): string {
-    return this.subcategoryName || this.categoryName || this.brandName || '';
+    if (this.subcategoryId && this.subcategoryName) {
+      return this.i18n.subcategoryName(this.subcategoryId, this.subcategoryName);
+    }
+    if (this.categoryId && this.categoryName) {
+      return this.i18n.categoryName(this.categoryId, this.categoryName);
+    }
+    return this.brandName || '';
   }
 
   get visiblePages(): number[] {
